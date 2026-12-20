@@ -14,13 +14,20 @@ export const ImageCard: React.FC<{ card: Card<ImageContent>; isEditing: boolean;
 
   useEffect(() => {
     let mounted = true;
+    const remote = card.content.src?.trim() || null;
+    if (!card.content.assetId) {
+      setUrl(remote);
+      return () => {
+        mounted = false;
+      };
+    }
     void getAssetObjectUrl(card.content.assetId).then((res) => {
-      if (mounted) setUrl(res);
+      if (mounted) setUrl(res ?? remote);
     });
     return () => {
       mounted = false;
     };
-  }, [card.content.assetId]);
+  }, [card.content.assetId, card.content.src]);
 
   return (
     <div

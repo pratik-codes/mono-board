@@ -95,6 +95,8 @@ export interface TableContent {
 
 export interface ImageContent {
   assetId: string;
+  /** Remote URL used when a Markdown/JSON import cannot store the binary locally */
+  src?: string;
   name: string;
   mimeType: string;
   size: number;

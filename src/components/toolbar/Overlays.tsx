@@ -19,7 +19,6 @@ import {
 import { toPng } from 'html-to-image';
 import { useBoardlyStore } from '../../store/useBoardlyStore';
 import { storageAdapter } from '../../storage/DexieStorageAdapter';
-import type { StorageSnapshot } from '../../storage/StorageAdapter';
 import { boardToMarkdown, cardToSearchText } from '../../utils/markdown';
 import { downloadBlob, formatRelativeTime, sanitizeFilename } from '../../utils/format';
 import { Button, Dialog, IconButton, Kbd, Toggle } from '../ui/primitives';
@@ -397,7 +396,7 @@ export const ExportModal: React.FC = () => {
   const cards = useBoardlyStore((s) => s.cards);
   const theme = useBoardlyStore((s) => s.settings.theme);
   const flushSave = useBoardlyStore((s) => s.flushSave);
-  const importSnapshot = useBoardlyStore((s) => s.importSnapshot);
+  const importBoardFile = useBoardlyStore((s) => s.importBoardFile);
   const toast = useBoardlyStore((s) => s.toast);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -457,16 +456,11 @@ export const ExportModal: React.FC = () => {
     if (!file) return;
     setBusy(true);
     try {
-      const text = await file.text();
-      const parsed = JSON.parse(text) as StorageSnapshot;
-      if (!Array.isArray(parsed.boards) || !Array.isArray(parsed.cards)) {
-        throw new Error('Invalid snapshot format');
-      }
-      await importSnapshot(parsed);
+      await importBoardFile(file);
       setOpen(false);
     } catch (err) {
       console.error(err);
-      toast('Could not import JSON file', 'error');
+      toast('Could not import that JSON or Markdown file', 'error');
     } finally {
       setBusy(false);
     }
@@ -477,7 +471,7 @@ export const ExportModal: React.FC = () => {
       open={open}
       onClose={() => setOpen(false)}
       title="Export & Import"
-      description="Create portable local backups or restore a previous workspace."
+      description="Create portable local backups, restore JSON, or turn a Markdown file into a board."
     >
       <div className="space-y-1.5">
         {currentBoard && (
@@ -516,7 +510,15 @@ export const ExportModal: React.FC = () => {
         <ExportRow
           icon={<Upload size={16} strokeWidth={1.6} />}
           title="Import JSON backup"
-          desc="Restore boards & cards from a mono/board export"
+          desc="Restore boards and cards from a mono/board export"
+          disabled={busy}
+          accent
+          onClick={() => fileInputRef.current?.click()}
+        />
+        <ExportRow
+          icon={<FileText size={16} strokeWidth={1.6} />}
+          title="Import Markdown"
+          desc="Create a board and list every heading, note, link, image, and checklist"
           disabled={busy}
           accent
           onClick={() => fileInputRef.current?.click()}
@@ -526,7 +528,7 @@ export const ExportModal: React.FC = () => {
       <input
         ref={fileInputRef}
         type="file"
-        accept="application/json,.json"
+        accept="application/json,.json,text/markdown,.md,.markdown,text/plain,.txt"
         className="hidden"
         onChange={(e) => void handleImport(e)}
       />

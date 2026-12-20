@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import {
   ArrowUpRight,
   FolderKanban,
@@ -8,6 +8,7 @@ import {
   Plus,
   Search,
   Trash2,
+  Upload,
 } from 'lucide-react';
 import { useBoardlyStore } from '../../store/useBoardlyStore';
 import { formatRelativeTime } from '../../utils/format';
@@ -37,12 +38,16 @@ export const HomeView: React.FC = () => {
   const openBoard = useBoardlyStore((s) => s.openBoard);
   const createBoard = useBoardlyStore((s) => s.createBoard);
   const deleteBoardCascade = useBoardlyStore((s) => s.deleteBoardCascade);
+  const importBoardFile = useBoardlyStore((s) => s.importBoardFile);
+  const toast = useBoardlyStore((s) => s.toast);
 
   const [query, setQuery] = useState('');
   const [newTitle, setNewTitle] = useState('');
   const [newColor, setNewColor] = useState(BOARD_COLORS[0]);
   const [creating, setCreating] = useState(false);
+  const [importing, setImporting] = useState(false);
   const [viewMode, setViewMode] = useState<ViewMode>(readInitialView);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const switchView = (mode: ViewMode) => {
     setViewMode(mode);
@@ -108,12 +113,34 @@ export const HomeView: React.FC = () => {
     setCreating(true);
   };
 
+  const handleImportFiles = async (files: FileList | File[] | null) => {
+    const file = files?.[0];
+    if (!file) return;
+    setImporting(true);
+    try {
+      await importBoardFile(file);
+    } catch (err) {
+      console.error(err);
+      toast('Could not import that JSON or Markdown file', 'error');
+    } finally {
+      setImporting(false);
+    }
+  };
+
   return (
     <div
       className="h-full w-full overflow-y-auto bg-bg px-6 py-10 text-text-primary md:px-12 md:py-12"
       style={{
         backgroundImage: 'radial-gradient(var(--color-grid-dot) 1px, transparent 1px)',
         backgroundSize: '28px 28px',
+      }}
+      onDragOver={(e) => {
+        if (Array.from(e.dataTransfer.types).includes('Files')) e.preventDefault();
+      }}
+      onDrop={(e) => {
+        if (!e.dataTransfer.files.length) return;
+        e.preventDefault();
+        void handleImportFiles(e.dataTransfer.files);
       }}
     >
       <div className="mx-auto max-w-6xl pb-16">
@@ -183,12 +210,26 @@ export const HomeView: React.FC = () => {
               />
             </div>
 
+            <Button variant="secondary" disabled={importing} onClick={() => fileInputRef.current?.click()}>
+              <Upload size={14} strokeWidth={1.8} />
+              Import
+            </Button>
             <Button variant="primary" onClick={startCreate}>
               <Plus size={14} strokeWidth={2} />
               New board
             </Button>
           </div>
         </div>
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="application/json,.json,text/markdown,.md,.markdown,text/plain,.txt"
+          className="hidden"
+          onChange={(e) => {
+            void handleImportFiles(e.target.files);
+            e.target.value = '';
+          }}
+        />
 
         {/* Inline board creator with accent swatch picker */}
         {creating && (

@@ -252,6 +252,7 @@ function cardToMarkdown(
     }
     case 'image': {
       const c = card.content as ImageContent;
+      if (c.src) return `![${c.caption || c.name}](${c.src})`;
       return `*[Image: ${c.name}]*${c.caption ? ` — ${c.caption}` : ''}`;
     }
     case 'file': {

@@ -15,11 +15,14 @@ import type {
   ConnectionEndpoint,
   ConnectionStyle,
   HistorySnapshot,
+  ImageContent,
   Viewport,
 } from '../types/domain';
 import { createCard, createConnection } from '../utils/cardFactory';
 import { buildSeedData } from '../utils/seedData';
 import { revokeAssetUrl } from '../utils/assets';
+import { detectImportKind, parseJsonSnapshot } from '../utils/importFile';
+import { layoutMarkdownCards, parseMarkdownImport } from '../utils/importMarkdown';
 
 const MAX_HISTORY = 80;
 
@@ -150,6 +153,8 @@ interface BoardlyState {
 
   // Export / Import
   importSnapshot: (snapshot: StorageSnapshot) => Promise<void>;
+  importMarkdownBoard: (markdown: string, filename?: string) => Promise<string>;
+  importBoardFile: (file: File) => Promise<void>;
 }
 
 let syncManager: SyncManager | null = null;
@@ -1202,5 +1207,87 @@ export const useBoardlyStore = create<BoardlyState>((set, get) => ({
       get().openBoard(snapshot.rootBoardId);
     }
     get().toast(`Imported ${snapshot.boards.length} board(s) & ${snapshot.cards.length} card(s)`, 'success');
+  },
+
+  importMarkdownBoard: async (markdown, filename) => {
+    const plan = parseMarkdownImport(markdown, filename);
+    if (plan.cards.length === 0) {
+      plan.cards.push({
+        type: 'note',
+        title: 'Imported markdown',
+        width: 320,
+        height: 220,
+        content: { doc: { type: 'doc', content: [{ type: 'paragraph', content: markdown.trim() ? [{ type: 'text', text: markdown.trim() }] : undefined }] } },
+      });
+    }
+
+    get().recordHistory();
+    const now = Date.now();
+    const board: Board = {
+      id: nanoid(12),
+      parentBoardId: null,
+      title: plan.title,
+      color: '#18181b',
+      viewport: { x: 72, y: 48, zoom: 0.85 },
+      createdAt: now,
+      updatedAt: now,
+      deletedAt: null,
+    };
+
+    const cards = layoutMarkdownCards(board.id, plan);
+    const imageCards = cards.filter((card) => card.type === 'image');
+    await Promise.all(
+      imageCards.map(async (card) => {
+        const content = card.content as ImageContent;
+        const remote = content.src;
+        if (!remote) return;
+        try {
+          const ctrl = new AbortController();
+          const timer = window.setTimeout(() => ctrl.abort(), 6500);
+          const res = await fetch(remote, { signal: ctrl.signal, mode: 'cors' });
+          window.clearTimeout(timer);
+          if (!res.ok) return;
+          const blob = await res.blob();
+          if (!blob.size) return;
+          const assetId = nanoid(12);
+          await storageAdapter.putAsset({
+            id: assetId,
+            blob,
+            mimeType: blob.type || content.mimeType || 'image/jpeg',
+            name: content.name,
+            size: blob.size,
+            createdAt: Date.now(),
+          });
+          card.content = { ...content, assetId, size: blob.size, mimeType: blob.type || content.mimeType };
+        } catch {
+          // Keep the remote URL so the image still appears on the board.
+        }
+      })
+    );
+
+    const nextCards = { ...get().cards };
+    for (const card of cards) nextCards[card.id] = card;
+    set((s) => ({
+      boards: { ...s.boards, [board.id]: board },
+      cards: nextCards,
+      selectedCardIds: [],
+      selectedConnectionIds: [],
+      editingCardId: null,
+    }));
+    syncManager?.queueBoard(board);
+    syncManager?.queueCards(cards);
+    get().openBoard(board.id);
+    get().toast(`Imported “${board.title}” with ${cards.length} item(s)`, 'success');
+    return board.id;
+  },
+
+  importBoardFile: async (file) => {
+    const text = await file.text();
+    const kind = detectImportKind(file, text);
+    if (kind === 'json') {
+      await get().importSnapshot(parseJsonSnapshot(text));
+      return;
+    }
+    await get().importMarkdownBoard(text, file.name);
   },
 }));
