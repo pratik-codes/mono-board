@@ -137,6 +137,13 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
       window.requestAnimationFrame(() => {
         editor.commands.focus('end');
       });
+      return;
+    }
+    if (!editable) {
+      // Collapse leftover selection so BubbleMenu/Tippy hide without unmounting.
+      editor.commands.blur();
+      const pos = editor.state.selection.from;
+      editor.commands.setTextSelection(pos);
     }
   }, [editor, editable, autoFocus]);
 
@@ -178,10 +185,18 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
         if (editable) e.stopPropagation();
       }}
     >
-      {enableBubbleMenu && editable && (
+      {enableBubbleMenu && (
         <BubbleMenu
           editor={editor}
-          tippyOptions={{ duration: 120, placement: 'top', zIndex: 9998 }}
+          shouldShow={({ editor: ed, from, to }) =>
+            editable && ed.isEditable && ed.view.hasFocus() && from !== to
+          }
+          tippyOptions={{
+            duration: 120,
+            placement: 'top',
+            zIndex: 9998,
+            appendTo: () => document.body,
+          }}
           className="mb-popover-glass flex items-center gap-0.5 rounded-lg border border-border px-1 py-1 text-text-primary"
         >
           <FmtBtn

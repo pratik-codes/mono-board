@@ -52,11 +52,11 @@ export const TableCard: React.FC<{ card: Card<TableContent>; isEditing: boolean;
 
   return (
     <div
-      className={`flex h-full w-full flex-col rounded-lg bg-white p-3.5 ${
+      className={`flex h-full w-full flex-col rounded-[10px] bg-white p-4 ${
         inColumn ? 'border border-black/[0.06] shadow-control' : ''
       }`}
     >
-      <div className="mb-2 flex items-center justify-between gap-2">
+      <div className="mb-3 flex flex-col items-center gap-2">
         <input
           type="text"
           value={card.title ?? ''}
@@ -67,9 +67,9 @@ export const TableCard: React.FC<{ card: Card<TableContent>; isEditing: boolean;
           }}
           onKeyDown={(e) => e.stopPropagation()}
           readOnly={!isEditing}
-          className="min-w-0 flex-1 bg-transparent text-[15px] font-semibold tracking-[-0.015em] text-[#141416] placeholder:text-[#b4b4bc] focus:outline-none"
+          className="w-full bg-transparent text-center font-serif text-[18px] font-semibold tracking-[-0.02em] text-[#1b1b1d] placeholder:text-[#b4b4bc] focus:outline-none"
         />
-        <div className="flex items-center gap-1" onPointerDown={(e) => e.stopPropagation()}>
+        <div className={`flex items-center gap-1 ${isEditing ? '' : 'hidden'}`} onPointerDown={(e) => e.stopPropagation()}>
           <button
             type="button"
             title="Toggle header row"
@@ -110,7 +110,7 @@ export const TableCard: React.FC<{ card: Card<TableContent>; isEditing: boolean;
                     <td
                       key={cIdx}
                       className={`min-w-[85px] border-b border-r border-neutral-200 px-2 py-1.5 align-top last:border-r-0 ${
-                        isHeader ? 'bg-neutral-100 font-semibold text-neutral-900' : 'bg-white'
+                        isHeader ? 'bg-[#ececef] font-semibold text-neutral-900' : 'bg-white'
                       }`}
                     >
                       <div className={!isEditing ? 'pointer-events-none' : ''}>

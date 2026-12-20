@@ -16,11 +16,10 @@ export default {
           'sans-serif',
         ],
         serif: [
-          'Inter',
-          '-apple-system',
-          'BlinkMacSystemFont',
-          '"SF Pro Display"',
-          'sans-serif',
+          '"Source Serif 4"',
+          'Georgia',
+          '"Times New Roman"',
+          'serif',
         ],
         mono: [
           '"JetBrains Mono"',

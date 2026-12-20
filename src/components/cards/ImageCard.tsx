@@ -31,7 +31,7 @@ export const ImageCard: React.FC<{ card: Card<ImageContent>; isEditing: boolean;
 
   return (
     <div
-      className={`flex h-full w-full flex-col overflow-hidden rounded-lg bg-white ${
+      className={`flex h-full w-full flex-col overflow-hidden rounded-[10px] bg-white ${
         inColumn ? 'border border-black/[0.06] shadow-control' : ''
       }`}
     >

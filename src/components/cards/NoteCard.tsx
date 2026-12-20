@@ -19,7 +19,7 @@ export const NoteCard: React.FC<{ card: Card<NoteContent>; isEditing: boolean; i
 
   return (
     <div
-      className={`flex h-full w-full flex-col rounded-lg bg-white px-4 py-3.5 ${
+      className={`flex h-full w-full flex-col rounded-[10px] bg-white px-5 py-4 ${
         inColumn ? 'border border-black/[0.06] shadow-control' : ''
       }`}
       style={{
@@ -38,9 +38,9 @@ export const NoteCard: React.FC<{ card: Card<NoteContent>; isEditing: boolean; i
           }}
           onKeyDown={(e) => e.stopPropagation()}
           readOnly={!isEditing}
-          className={`mb-1.5 w-full bg-transparent text-[15.5px] font-semibold leading-snug tracking-[-0.018em] text-[#141416] placeholder:text-[#b4b4bc] focus:outline-none ${
-            !isEditing ? 'pointer-events-none cursor-default' : ''
-          }`}
+          className={`mb-1.5 w-full bg-transparent font-serif text-[18px] font-semibold leading-snug tracking-[-0.02em] text-[#1b1b1d] placeholder:text-[#b4b4bc] focus:outline-none ${
+            inColumn ? 'text-center' : ''
+          } ${!isEditing ? 'pointer-events-none cursor-default' : ''}`}
         />
       )}
       <div className={`min-h-0 flex-1 overflow-auto ${!isEditing ? 'pointer-events-none' : ''}`}>

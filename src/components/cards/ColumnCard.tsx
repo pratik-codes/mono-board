@@ -20,7 +20,6 @@ export const ColumnCard: React.FC<{
   const deleteCards = useBoardlyStore((s) => s.deleteCards);
   const editingCardId = useBoardlyStore((s) => s.editingCardId);
   const setEditingCardId = useBoardlyStore((s) => s.setEditingCardId);
-  const theme = useBoardlyStore((s) => s.settings.theme);
 
   const [dragIdx, setDragIdx] = useState<number | null>(null);
 
@@ -44,17 +43,14 @@ export const ColumnCard: React.FC<{
     setEditingCardId(child.id);
   };
 
-  const isDark = theme === 'dark';
-
   return (
     <div
       data-column-id={card.id}
-      style={{ backgroundColor: 'var(--color-column-bg)' }}
-      className={`flex h-full w-full flex-col rounded-xl border border-border p-3 text-text-primary backdrop-blur-md transition-all duration-micro ease-apple ${
+      className={`flex h-full w-full flex-col rounded-[10px] border border-black/[0.06] bg-white p-4 text-[#1b1b1d] transition-all duration-micro ease-apple ${
         isDropTarget ? 'ring-2 ring-accent ring-offset-1 ring-offset-transparent' : ''
       }`}
     >
-      <div className="mb-2 flex items-center justify-between gap-2 px-0.5">
+      <div className="mb-3 flex flex-col items-center border-b border-black/[0.06] px-1 pb-3">
         <input
           type="text"
           value={card.title ?? ''}
@@ -65,15 +61,15 @@ export const ColumnCard: React.FC<{
           }}
           onKeyDown={(e) => e.stopPropagation()}
           readOnly={!isEditing}
-          className="min-w-0 flex-1 bg-transparent text-[14.5px] font-semibold tracking-[-0.015em] text-text-primary placeholder:text-text-tertiary focus:outline-none"
+          className="w-full bg-transparent text-center font-serif text-[20px] font-semibold tracking-[-0.02em] text-[#1b1b1d] placeholder:text-[#b4b4bc] focus:outline-none"
         />
-        <span className="shrink-0 rounded-full bg-surface-active px-2 py-0.5 font-mono text-[10px] font-medium text-text-secondary">
-          {children.length}
+        <span className="mt-0.5 text-[11.5px] text-[#9a9aa2]">
+          {children.length} {children.length === 1 ? 'card' : 'cards'}
         </span>
       </div>
 
       {(isEditing || card.content.headerDoc?.content?.[0]?.content?.length) && (
-        <div className={`mb-2.5 px-0.5 text-[12px] ${!isEditing ? 'pointer-events-none' : ''}`}>
+        <div className={`mb-2.5 px-0.5 text-center text-[12px] ${!isEditing ? 'pointer-events-none' : ''}`}>
           <RichTextEditor
             content={card.content.headerDoc ?? EMPTY_DOC}
             onChange={(headerDoc) =>
@@ -81,7 +77,7 @@ export const ColumnCard: React.FC<{
             }
             editable={isEditing}
             compact
-            lightText={isDark}
+            lightText={false}
             enableSlash={false}
             placeholder="Column description…"
           />
@@ -141,7 +137,7 @@ export const ColumnCard: React.FC<{
                   <Trash2 size={11} />
                 </button>
               </div>
-              <div className="min-h-[60px] w-full overflow-hidden rounded-lg">
+              <div className="min-h-[60px] w-full overflow-hidden rounded-[8px] border border-black/[0.06] bg-white">
                 <CardRenderer card={child} isEditing={childEditing} inColumn />
               </div>
             </div>
@@ -161,18 +157,21 @@ export const ColumnCard: React.FC<{
         )}
       </div>
 
-      <div className="mt-2.5 flex items-center gap-1.5" onPointerDown={(e) => e.stopPropagation()}>
+      <div
+        className={`mt-2.5 flex items-center gap-1.5 ${isEditing ? '' : 'opacity-0 transition-opacity group-hover:opacity-100'}`}
+        onPointerDown={(e) => e.stopPropagation()}
+      >
         <button
           type="button"
           onClick={addNoteInside}
-          className="flex h-7 flex-1 items-center justify-center gap-1 rounded-sm bg-surface-hover text-[11.5px] font-medium text-text-secondary transition-colors duration-micro hover:bg-surface-active hover:text-text-primary"
+          className="flex h-7 flex-1 items-center justify-center gap-1 rounded-sm text-[11.5px] font-medium text-[#9a9aa2] transition-colors duration-micro hover:bg-black/[0.04] hover:text-[#1b1b1d]"
         >
           <Plus size={12} strokeWidth={1.8} /> Note
         </button>
         <button
           type="button"
           onClick={addTodoInside}
-          className="flex h-7 flex-1 items-center justify-center gap-1 rounded-sm bg-surface-hover text-[11.5px] font-medium text-text-secondary transition-colors duration-micro hover:bg-surface-active hover:text-text-primary"
+          className="flex h-7 flex-1 items-center justify-center gap-1 rounded-sm text-[11.5px] font-medium text-[#9a9aa2] transition-colors duration-micro hover:bg-black/[0.04] hover:text-[#1b1b1d]"
         >
           <Plus size={12} strokeWidth={1.8} /> To-do
         </button>

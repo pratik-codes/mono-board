@@ -149,7 +149,7 @@ export function getDefaultCardSpec(type: CardType, extra?: Record<string, unknow
     case 'location':
       return {
         width: 280,
-        height: 145,
+        height: 168,
         content: {
           url: String(extra?.url ?? 'https://maps.google.com/?q=San+Francisco'),
           label: String(extra?.label ?? 'San Francisco, CA'),

@@ -185,24 +185,26 @@ export const LocationCard: React.FC<{ card: Card<LocationContent>; isEditing: bo
 
   return (
     <div
-      className={`flex h-full w-full flex-col overflow-hidden rounded-lg bg-white ${
-        inColumn ? 'border border-black/[0.06] shadow-control' : ''
+      className={`flex h-full w-full flex-col overflow-hidden rounded-[10px] bg-white ${
+        inColumn ? 'border-0 shadow-none' : ''
       }`}
     >
-      <div className="relative flex h-16 shrink-0 items-center justify-center bg-[#e8f0e4]">
-        <div
-          className="absolute inset-0 opacity-40"
-          style={{
-            backgroundImage:
-              'linear-gradient(to right, #9ec498 1px, transparent 1px), linear-gradient(to bottom, #9ec498 1px, transparent 1px)',
-            backgroundSize: '18px 18px',
-          }}
-        />
-        <span className="relative flex h-9 w-9 items-center justify-center rounded-full bg-[#34a853] text-white shadow">
-          <MapPin size={18} />
-        </span>
-      </div>
-      <div className="flex min-h-0 flex-1 flex-col justify-between p-3">
+      {!inColumn && (
+        <div className="relative flex h-16 shrink-0 items-center justify-center bg-[#e8f0e4]">
+          <div
+            className="absolute inset-0 opacity-40"
+            style={{
+              backgroundImage:
+                'linear-gradient(to right, #9ec498 1px, transparent 1px), linear-gradient(to bottom, #9ec498 1px, transparent 1px)',
+              backgroundSize: '18px 18px',
+            }}
+          />
+          <span className="relative flex h-9 w-9 items-center justify-center rounded-full bg-[#34a853] text-white shadow">
+            <MapPin size={18} />
+          </span>
+        </div>
+      )}
+      <div className={`flex min-h-0 flex-1 flex-col justify-between ${inColumn ? 'px-4 py-3' : 'p-3'}`}>
         {isEditing ? (
           <div className="space-y-1" onPointerDown={(e) => e.stopPropagation()}>
             <input
@@ -243,15 +245,20 @@ export const LocationCard: React.FC<{ card: Card<LocationContent>; isEditing: bo
           </div>
         ) : (
           <div>
-            <div className="truncate text-[13.5px] font-semibold tracking-[-0.012em] text-[#141416]">
-              {card.content.label || 'Location'}
+            <div className="truncate text-center font-serif text-[16px] font-semibold tracking-[-0.02em] text-[#1b1b1d]">
+              {card.content.label || 'Locations'}
             </div>
-            {card.content.address && (
-              <div className="mt-0.5 truncate text-[11.5px] text-neutral-500">{card.content.address}</div>
+            {card.content.address ? (
+              <div className="mt-0.5 truncate text-center text-[11.5px] text-neutral-500">{card.content.address}</div>
+            ) : (
+              <div className="mt-2 flex items-center gap-1.5 text-[12.5px] text-[#b0b0b8]">
+                <MapPin size={13} />
+                Paste a link from Google Maps
+              </div>
             )}
           </div>
         )}
-        <div className="mt-1.5 flex items-center justify-between text-[11px] text-neutral-400">
+        <div className={`mt-1.5 flex items-center justify-between text-[11px] text-neutral-400 ${!card.content.address && !isEditing ? 'hidden' : ''}`}>
           <span>Google Maps</span>
           <button
             type="button"

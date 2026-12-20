@@ -38,10 +38,16 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ board }) => {
   const toast = useBoardlyStore((s) => s.toast);
 
   const viewport: Viewport = board.viewport;
+  const viewportRef = useRef(viewport);
+  viewportRef.current = viewport;
   const [size, setSize] = useState({ width: 1200, height: 800 });
   const [spaceDown, setSpaceDown] = useState(false);
   const [isPanning, setIsPanning] = useState(false);
   const [marquee, setMarquee] = useState<{ startX: number; startY: number; curX: number; curY: number } | null>(null);
+  const pointersRef = useRef(new Map<number, { x: number; y: number }>());
+  const pinchRef = useRef<{ distance: number; zoom: number; midX: number; midY: number } | null>(null);
+  const panCleanupRef = useRef<(() => void) | null>(null);
+  const zoomAroundRef = useRef<(clientX: number, clientY: number, nextZoom: number) => void>(() => {});
   const [draftLine, setDraftLine] = useState<{
     fromCardId?: string;
     fromSide?: 'top' | 'right' | 'bottom' | 'left' | 'center';
@@ -81,6 +87,44 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ board }) => {
       window.removeEventListener('keyup', onUp);
     };
   }, []);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const prevent = (event: Event) => event.preventDefault();
+    el.addEventListener('gesturestart', prevent);
+    el.addEventListener('gesturechange', prevent);
+    return () => {
+      el.removeEventListener('gesturestart', prevent);
+      el.removeEventListener('gesturechange', prevent);
+    };
+  }, []);
+
+  useEffect(() => {
+    const onMove = (ev: PointerEvent) => {
+      if (!pointersRef.current.has(ev.pointerId)) return;
+      pointersRef.current.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+      if (pointersRef.current.size < 2 || !pinchRef.current) return;
+      const pts = Array.from(pointersRef.current.values());
+      const distance = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      if (pinchRef.current.distance < 8) return;
+      const midX = (pts[0].x + pts[1].x) / 2;
+      const midY = (pts[0].y + pts[1].y) / 2;
+      zoomAroundRef.current(midX, midY, pinchRef.current.zoom * (distance / pinchRef.current.distance));
+    };
+    const onUp = (ev: PointerEvent) => {
+      pointersRef.current.delete(ev.pointerId);
+      if (pointersRef.current.size < 2) pinchRef.current = null;
+    };
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
+    return () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
+    };
+  }, [board.id]);
 
   // Active top-level cards and connections on this board
   const boardCards = useMemo(
@@ -237,41 +281,90 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ board }) => {
     }
   };
 
-  // Pointer down: pan (space/middle/pan tool), line drawing, or marquee drag-select
+  const zoomAround = (clientX: number, clientY: number, nextZoom: number) => {
+    const rect = containerRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const vp = viewportRef.current;
+    const mx = clientX - rect.left;
+    const my = clientY - rect.top;
+    const zoom = clamp(nextZoom, 0.25, 4);
+    const wx = (mx - vp.x) / vp.zoom;
+    const wy = (my - vp.y) / vp.zoom;
+    updateBoardViewport(board.id, {
+      x: mx - wx * zoom,
+      y: my - wy * zoom,
+      zoom,
+    });
+  };
+  zoomAroundRef.current = zoomAround;
+
+  const beginPan = (clientX: number, clientY: number) => {
+    panCleanupRef.current?.();
+    const vp = viewportRef.current;
+    setIsPanning(true);
+    const startX = clientX;
+    const startY = clientY;
+    const origX = vp.x;
+    const origY = vp.y;
+
+    const onMove = (ev: PointerEvent) => {
+      updateBoardViewport(board.id, {
+        x: origX + (ev.clientX - startX),
+        y: origY + (ev.clientY - startY),
+        zoom: viewportRef.current.zoom,
+      });
+    };
+    const onUp = () => {
+      setIsPanning(false);
+      panCleanupRef.current = null;
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
+    };
+    panCleanupRef.current = onUp;
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
+  };
+
   const handlePointerDown = (e: React.PointerEvent) => {
     const rect = containerRef.current?.getBoundingClientRect();
     if (!rect) return;
 
-    const shouldPan = e.button === 1 || spaceDown || activeTool === 'pan';
+    pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointersRef.current.size === 2) {
+      const pts = Array.from(pointersRef.current.values());
+      const dx = pts[0].x - pts[1].x;
+      const dy = pts[0].y - pts[1].y;
+      pinchRef.current = {
+        distance: Math.hypot(dx, dy),
+        zoom: viewportRef.current.zoom,
+        midX: (pts[0].x + pts[1].x) / 2,
+        midY: (pts[0].y + pts[1].y) / 2,
+      };
+      panCleanupRef.current?.();
+      setIsPanning(false);
+      setMarquee(null);
+      return;
+    }
+
+    const vp = viewportRef.current;
+    const shouldPan =
+      e.button === 1 ||
+      spaceDown ||
+      activeTool === 'pan' ||
+      (e.button === 0 && !e.shiftKey && activeTool === 'select');
     if (shouldPan) {
       e.preventDefault();
-      setIsPanning(true);
-      const startX = e.clientX;
-      const startY = e.clientY;
-      const origX = viewport.x;
-      const origY = viewport.y;
-
-      const onMove = (ev: PointerEvent) => {
-        updateBoardViewport(board.id, {
-          x: origX + (ev.clientX - startX),
-          y: origY + (ev.clientY - startY),
-          zoom: viewport.zoom,
-        });
-      };
-      const onUp = () => {
-        setIsPanning(false);
-        window.removeEventListener('pointermove', onMove);
-        window.removeEventListener('pointerup', onUp);
-      };
-      window.addEventListener('pointermove', onMove);
-      window.addEventListener('pointerup', onUp);
+      clearSelection();
+      beginPan(e.clientX, e.clientY);
       return;
     }
 
     if (e.button !== 0) return;
 
-    const wx = (e.clientX - rect.left - viewport.x) / viewport.zoom;
-    const wy = (e.clientY - rect.top - viewport.y) / viewport.zoom;
+    const wx = (e.clientX - rect.left - vp.x) / vp.zoom;
+    const wy = (e.clientY - rect.top - vp.y) / vp.zoom;
 
     // Line connector tool
     if (activeTool === 'line') {
@@ -423,10 +516,10 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ board }) => {
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
-      className={`relative h-full w-full overflow-hidden bg-bg ${
+      className={`relative h-full w-full overflow-hidden bg-bg touch-none ${
         isPanning
           ? 'cursor-grabbing'
-          : spaceDown || activeTool === 'pan'
+          : spaceDown || activeTool === 'pan' || activeTool === 'select'
             ? 'cursor-grab'
             : activeTool === 'line'
               ? 'cursor-crosshair'
@@ -500,7 +593,7 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ board }) => {
               Empty canvas
             </p>
             <p className="mt-1 text-[12.5px] text-text-tertiary">
-              Click or drag an element from the toolbar, or paste any URL or image.
+              Drag the canvas to move around, pinch to zoom, or add an element from the toolbar.
             </p>
           </div>
         </div>

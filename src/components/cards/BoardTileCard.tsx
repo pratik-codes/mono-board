@@ -21,20 +21,17 @@ export const BoardTileCard: React.FC<{
 
   return (
     <div
-      className={`relative flex h-full w-full flex-col items-center justify-center rounded-lg bg-white px-4 py-3 text-center transition-all duration-micro ease-apple ${
+      className={`relative flex h-full w-full items-center gap-3 rounded-[10px] bg-[#f4f4f6] px-3.5 py-3 text-left transition-all duration-micro ease-apple ${
         isDropTarget ? 'scale-[1.03] ring-2 ring-accent ring-offset-2 ring-offset-transparent' : ''
       }`}
     >
-      {/* Subtle stacked sheet backing */}
       <div
-        className="pointer-events-none absolute -bottom-[4px] left-[6px] right-[6px] -z-10 h-full rounded-lg border border-black/[0.06] bg-neutral-200/80"
-      />
-      <div
-        className="mb-2.5 flex h-10 w-10 items-center justify-center rounded-md shadow-control"
-        style={{ backgroundColor: accent }}
+        className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[10px] bg-[#e6e6ea]"
+        style={{ color: accent }}
       >
-        <FolderKanban size={19} className="text-white" strokeWidth={1.7} />
+        <FolderKanban size={20} strokeWidth={1.7} />
       </div>
+      <div className="min-w-0 flex-1">
 
       {isEditing ? (
         <input
@@ -52,8 +49,9 @@ export const BoardTileCard: React.FC<{
         </div>
       )}
 
-      <div className="mt-1 font-mono text-[10.5px] text-[#86868e]">
+      <div className="mt-0.5 text-[11.5px] text-[#9a9aa2]">
         {isDropTarget ? 'Drop to move inside' : `${cardCount} ${cardCount === 1 ? 'card' : 'cards'}`}
+      </div>
       </div>
     </div>
   );

@@ -86,7 +86,7 @@ export function buildSeedData(): {
                 { type: 'listItem', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Type "/" inside any note for slash commands' }] }] },
                 { type: 'listItem', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Select text for formatting controls' }] }] },
                 { type: 'listItem', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Paste any URL to auto-embed media' }] }] },
-                { type: 'listItem', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Space + drag or scroll to pan freely' }] }] },
+                { type: 'listItem', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Drag the canvas to pan, pinch to zoom' }] }] },
               ],
             },
           ],

@@ -59,7 +59,7 @@ export const LinkCard: React.FC<{ card: Card<LinkContent>; isEditing: boolean; i
 
   if (!card.content.url || isEditing) {
     return (
-      <div className={`flex h-full w-full flex-col justify-center rounded-lg bg-white p-4 ${inColumn ? 'border border-black/[0.06] shadow-control' : ''}`}>
+      <div className={`flex h-full w-full flex-col justify-center rounded-[10px] bg-white p-4 ${inColumn ? 'border border-black/[0.06] shadow-control' : ''}`}>
         <label className="mb-1.5 text-[10.5px] font-semibold uppercase tracking-wider text-[#86868e]">
           Paste URL
         </label>
@@ -96,7 +96,7 @@ export const LinkCard: React.FC<{ card: Card<LinkContent>; isEditing: boolean; i
 
   return (
     <div
-      className={`group flex h-full w-full flex-col overflow-hidden rounded-lg bg-white ${
+      className={`group flex h-full w-full flex-col overflow-hidden rounded-[10px] bg-white ${
         inColumn ? 'border border-black/[0.06] shadow-control' : ''
       }`}
     >

@@ -60,7 +60,10 @@ export const CardShell: React.FC<CardShellProps> = ({ card, viewport, boardCards
   const startDrag = (e: React.PointerEvent) => {
     if (e.button !== 0) return;
     if (activeTool !== 'select') return;
-    if (isEditing) return;
+    if (isEditing) {
+      e.stopPropagation();
+      return;
+    }
 
     e.stopPropagation();
 
@@ -265,7 +268,7 @@ export const CardShell: React.FC<CardShellProps> = ({ card, viewport, boardCards
         height: card.height,
         zIndex: isEditing ? 9000 : isSelected ? card.zIndex + 500 : card.zIndex,
       }}
-      className={`group rounded-lg transition-shadow duration-micro ease-apple ${
+      className={`group rounded-[10px] transition-shadow duration-micro ease-apple ${
         hasShadow
           ? isSelected
             ? 'shadow-card-selected'
