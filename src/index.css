@@ -1,0 +1,440 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* -------------------------------------------------------------------------- */
+/* mono/board Design System Tokens (Light + Dark)                              */
+/* -------------------------------------------------------------------------- */
+
+:root {
+  color-scheme: light;
+
+  /* Spacing scale (4, 8, 12, 16, 20, 24, 32, 40, 48, 64) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+
+  /* Concentric radii */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+
+  /* Control heights */
+  --control-sm: 28px;
+  --control-md: 32px;
+  --control-lg: 38px;
+
+  /* Semantic palette — Light */
+  --color-background: #f2f2f4;
+  --color-surface: #ffffff;
+  --color-surface-elevated: #ffffff;
+  --color-surface-chrome: rgba(248, 248, 250, 0.82);
+  --color-surface-popover: rgba(255, 255, 255, 0.92);
+  --color-surface-hover: rgba(0, 0, 0, 0.045);
+  --color-surface-active: rgba(0, 0, 0, 0.08);
+  --color-column-bg: rgba(229, 229, 234, 0.72);
+
+  --color-text-primary: #141416;
+  --color-text-secondary: #5c5c64;
+  --color-text-tertiary: #86868e;
+  --color-text-disabled: #aeaeb5;
+
+  --color-border: rgba(0, 0, 0, 0.08);
+  --color-border-strong: rgba(0, 0, 0, 0.14);
+  --color-grid-dot: rgba(0, 0, 0, 0.11);
+
+  /* Deliberate monochrome ink primary + Apple blue focus/selection */
+  --color-ink: #141416;
+  --color-ink-contrast: #ffffff;
+  --color-ink-hover: #2c2c30;
+
+  --color-accent: #0071e3;
+  --color-accent-hover: #0062c4;
+  --color-accent-soft: rgba(0, 113, 227, 0.11);
+  --color-focus: rgba(0, 113, 227, 0.5);
+
+  --color-success: #248a3d;
+  --color-success-soft: rgba(36, 138, 61, 0.12);
+  --color-warning: #b25000;
+  --color-danger: #d70015;
+  --color-danger-soft: rgba(215, 0, 21, 0.10);
+
+  /* Layered, quiet elevation shadows */
+  --shadow-control: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.05), 0 0 0 1px rgba(0, 0, 0, 0.055);
+  --shadow-card-hover: 0 4px 12px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.05), 0 0 0 1px rgba(0, 0, 0, 0.08);
+  --shadow-card-selected: 0 0 0 2px var(--color-accent), 0 8px 24px rgba(0, 0, 0, 0.10);
+  --shadow-popover: 0 10px 30px rgba(0, 0, 0, 0.12), 0 2px 6px rgba(0, 0, 0, 0.06), 0 0 0 1px rgba(0, 0, 0, 0.06);
+  --shadow-dialog: 0 24px 60px rgba(0, 0, 0, 0.18), 0 4px 14px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.06);
+
+  /* Motion */
+  --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Semantic palette — Dark (multi-surface tonal hierarchy, no pure #000) */
+  --color-background: #161618;
+  --color-surface: #1e1e21;
+  --color-surface-elevated: #26262a;
+  --color-surface-chrome: rgba(26, 26, 29, 0.80);
+  --color-surface-popover: rgba(34, 34, 38, 0.92);
+  --color-surface-hover: rgba(255, 255, 255, 0.065);
+  --color-surface-active: rgba(255, 255, 255, 0.11);
+  --color-column-bg: rgba(38, 38, 42, 0.78);
+
+  --color-text-primary: #f5f5f7;
+  --color-text-secondary: #a1a1a8;
+  --color-text-tertiary: #73737c;
+  --color-text-disabled: #505058;
+
+  --color-border: rgba(255, 255, 255, 0.085);
+  --color-border-strong: rgba(255, 255, 255, 0.15);
+  --color-grid-dot: rgba(255, 255, 255, 0.095);
+
+  --color-ink: #f5f5f7;
+  --color-ink-contrast: #141416;
+  --color-ink-hover: #ffffff;
+
+  --color-accent: #0a84ff;
+  --color-accent-hover: #2997ff;
+  --color-accent-soft: rgba(10, 132, 255, 0.16);
+  --color-focus: rgba(10, 132, 255, 0.55);
+
+  --color-success: #30d158;
+  --color-success-soft: rgba(48, 209, 88, 0.14);
+  --color-warning: #ffd60a;
+  --color-danger: #ff453a;
+  --color-danger-soft: rgba(255, 69, 58, 0.14);
+
+  --shadow-control: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.24), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --shadow-card-hover: 0 6px 18px rgba(0, 0, 0, 0.34), 0 1px 3px rgba(0, 0, 0, 0.24), 0 0 0 1px rgba(255, 255, 255, 0.10);
+  --shadow-card-selected: 0 0 0 2px var(--color-accent), 0 12px 30px rgba(0, 0, 0, 0.42);
+  --shadow-popover: 0 14px 36px rgba(0, 0, 0, 0.46), 0 2px 8px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(255, 255, 255, 0.10);
+  --shadow-dialog: 0 28px 70px rgba(0, 0, 0, 0.56), 0 6px 18px rgba(0, 0, 0, 0.32), 0 0 0 1px rgba(255, 255, 255, 0.10);
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: var(--color-background);
+  color: var(--color-text-primary);
+  font-family: Inter, -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Accessible keyboard focus ring */
+:where(button, a, input, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* Functional translucent material — chrome/controls/popovers ONLY */
+.mb-glass {
+  background: var(--color-surface-chrome);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+}
+
+.mb-popover-glass {
+  background: var(--color-surface-popover);
+  backdrop-filter: blur(24px) saturate(170%);
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  box-shadow: var(--shadow-popover);
+}
+
+/* Calm surface entrance animation */
+@keyframes mb-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes mb-scale-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes mb-slide-in-right {
+  from {
+    opacity: 0.4;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-mb-fade {
+  animation: mb-fade-in 160ms var(--ease-apple) both;
+}
+
+.animate-mb-dialog {
+  animation: mb-scale-in 210ms var(--ease-apple) both;
+}
+
+.animate-mb-drawer {
+  animation: mb-slide-in-right 220ms var(--ease-apple) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Subtle scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-border-strong);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-tertiary);
+}
+
+/* -------------------------------------------------------------------------- */
+/* TipTap rich-text typography (Calm document hierarchy)                       */
+/* -------------------------------------------------------------------------- */
+.boardly-editor {
+  outline: none;
+  color: #1c1c1e;
+  font-size: 13.5px;
+  line-height: 1.62;
+  letter-spacing: -0.004em;
+  user-select: text;
+  -webkit-user-select: text;
+  word-break: break-word;
+}
+
+.boardly-editor p {
+  margin: 0.25em 0;
+}
+
+.boardly-editor p:first-child {
+  margin-top: 0;
+}
+
+.boardly-editor p:last-child {
+  margin-bottom: 0;
+}
+
+.boardly-editor h1 {
+  font-size: 1.42em;
+  font-weight: 650;
+  line-height: 1.25;
+  margin: 0.5em 0 0.25em;
+  color: #141416;
+  letter-spacing: -0.024em;
+}
+
+.boardly-editor h2 {
+  font-size: 1.2em;
+  font-weight: 600;
+  line-height: 1.3;
+  margin: 0.45em 0 0.2em;
+  color: #1a1a1d;
+  letter-spacing: -0.018em;
+}
+
+.boardly-editor h3 {
+  font-size: 1.04em;
+  font-weight: 600;
+  line-height: 1.35;
+  margin: 0.4em 0 0.15em;
+  color: #242428;
+  letter-spacing: -0.01em;
+}
+
+.boardly-editor h1:first-child,
+.boardly-editor h2:first-child,
+.boardly-editor h3:first-child {
+  margin-top: 0;
+}
+
+.boardly-editor ul {
+  list-style-type: disc;
+  padding-left: 1.35em;
+  margin: 0.3em 0;
+}
+
+.boardly-editor ol {
+  list-style-type: decimal;
+  padding-left: 1.35em;
+  margin: 0.3em 0;
+}
+
+.boardly-editor li {
+  margin: 0.14em 0;
+}
+
+.boardly-editor ul[data-type='taskList'] {
+  list-style: none;
+  padding-left: 0;
+}
+
+.boardly-editor ul[data-type='taskList'] li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5em;
+  margin: 0.22em 0;
+}
+
+.boardly-editor ul[data-type='taskList'] li > label {
+  margin-top: 0.2em;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.boardly-editor ul[data-type='taskList'] li > label input[type='checkbox'] {
+  width: 14px;
+  height: 14px;
+  accent-color: #0071e3;
+  cursor: pointer;
+}
+
+.boardly-editor ul[data-type='taskList'] li[data-checked='true'] > div {
+  text-decoration: line-through;
+  opacity: 0.5;
+}
+
+.boardly-editor ul[data-type='taskList'] li > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.boardly-editor blockquote {
+  border-left: 2px solid rgba(0, 0, 0, 0.2);
+  padding-left: 0.8em;
+  margin: 0.4em 0;
+  color: #5c5c64;
+}
+
+.boardly-editor code {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.86em;
+  background: rgba(0, 0, 0, 0.055);
+  border-radius: 4px;
+  padding: 0.12em 0.36em;
+  color: #141416;
+}
+
+.boardly-editor pre {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.82em;
+  line-height: 1.55;
+  background: #1c1c1f;
+  color: #e4e4e7;
+  border-radius: 8px;
+  padding: 0.7em 0.85em;
+  margin: 0.45em 0;
+  overflow-x: auto;
+}
+
+.boardly-editor pre code {
+  background: transparent;
+  padding: 0;
+  color: inherit;
+  font-size: inherit;
+}
+
+.boardly-editor hr {
+  border: none;
+  border-top: 1px solid rgba(0, 0, 0, 0.1);
+  margin: 0.75em 0;
+}
+
+.boardly-editor a {
+  color: #0071e3;
+  text-decoration: underline;
+  text-decoration-color: rgba(0, 113, 227, 0.35);
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.boardly-editor img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 6px;
+  margin: 0.35em 0;
+}
+
+.boardly-editor p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  color: #9f9fa8;
+  pointer-events: none;
+  height: 0;
+}
+
+.boardly-editor--compact {
+  font-size: 13px;
+  line-height: 1.48;
+}
+
+.boardly-editor--heading {
+  letter-spacing: -0.028em;
+  line-height: 1.18;
+}
+
+.boardly-editor--light-text {
+  color: var(--color-text-primary);
+}
+.boardly-editor--light-text h1,
+.boardly-editor--light-text h2,
+.boardly-editor--light-text h3 {
+  color: var(--color-text-primary);
+}
+.boardly-editor--light-text blockquote {
+  border-left-color: rgba(255, 255, 255, 0.25);
+  color: var(--color-text-secondary);
+}
+.boardly-editor--light-text p.is-editor-empty:first-child::before {
+  color: var(--color-text-tertiary);
+}
+
+/* Allow text inputs inside canvas cards to select normally */
+input,
+textarea,
+[contenteditable='true'] {
+  user-select: text;
+  -webkit-user-select: text;
+}
