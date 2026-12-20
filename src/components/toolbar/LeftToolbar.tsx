@@ -6,6 +6,7 @@ import {
   FolderKanban,
   Heading,
   ImagePlus,
+  LayoutGrid,
   Link2,
   MapPin,
   MessageSquare,
@@ -73,7 +74,7 @@ export const LeftToolbar: React.FC = () => {
       return;
     }
     const card = addCard(currentBoardId, type, x - 130, y - 70);
-    if (['note', 'link', 'comment', 'heading'].includes(type)) {
+    if (['note', 'link', 'comment', 'heading', 'card'].includes(type)) {
       setEditingCardId(card.id);
     }
     setActiveTool('select');
@@ -228,9 +229,17 @@ export const LeftToolbar: React.FC = () => {
                 />
                 <MoreItem
                   icon={<Heading size={14} strokeWidth={1.6} />}
-                  label="Heading block"
+                  label="Header"
                   onClick={() => {
                     spawn('heading');
+                    setMoreOpen(false);
+                  }}
+                />
+                <MoreItem
+                  icon={<LayoutGrid size={14} strokeWidth={1.6} />}
+                  label="Card"
+                  onClick={() => {
+                    spawn('card');
                     setMoreOpen(false);
                   }}
                 />

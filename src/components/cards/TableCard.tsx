@@ -67,7 +67,7 @@ export const TableCard: React.FC<{ card: Card<TableContent>; isEditing: boolean;
           }}
           onKeyDown={(e) => e.stopPropagation()}
           readOnly={!isEditing}
-          className="w-full bg-transparent text-center font-serif text-[18px] font-semibold tracking-[-0.02em] text-[#1b1b1d] placeholder:text-[#b4b4bc] focus:outline-none"
+          className="w-full bg-transparent text-center font-serif text-[20px] font-normal tracking-[-0.03em] text-[#1b1b1d] placeholder:text-[#b4b4bc] focus:outline-none"
         />
         <div className={`flex items-center gap-1 ${isEditing ? '' : 'hidden'}`} onPointerDown={(e) => e.stopPropagation()}>
           <button

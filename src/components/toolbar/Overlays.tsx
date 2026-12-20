@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Check,
   CheckSquare,
+  ChevronDown,
   CornerDownLeft,
   Download,
   FileJson,
@@ -13,6 +15,7 @@ import {
   Search,
   Sun,
   Trash2,
+  Type,
   Upload,
   X,
 } from 'lucide-react';
@@ -22,6 +25,7 @@ import { storageAdapter } from '../../storage/DexieStorageAdapter';
 import { boardToMarkdown, cardToSearchText } from '../../utils/markdown';
 import { downloadBlob, formatRelativeTime, sanitizeFilename } from '../../utils/format';
 import { Button, Dialog, IconButton, Kbd, Toggle } from '../ui/primitives';
+import { APP_FONTS, fontStack, getAppFont } from '../../utils/appFonts';
 
 /* ----------------------------- Command Palette / Search ----------------------------- */
 export const SearchModal: React.FC = () => {
@@ -578,7 +582,7 @@ export const SettingsModal: React.FC = () => {
       title="Settings"
       description="Customize canvas appearance and keyboard workflow."
     >
-      <div className="space-y-4">
+      <div className="max-h-[min(72vh,620px)] space-y-4 overflow-y-auto pr-0.5">
         <div className="flex items-center justify-between gap-4">
           <div>
             <div className="text-[13px] font-medium text-text-primary">Appearance</div>
@@ -608,6 +612,20 @@ export const SettingsModal: React.FC = () => {
               <Moon size={13} strokeWidth={1.7} /> Dark
             </button>
           </div>
+        </div>
+
+        <div className="border-t border-border pt-4">
+          <div className="mb-2.5 flex items-center gap-2.5">
+            <Type size={15} strokeWidth={1.6} className="text-text-tertiary" />
+            <div>
+              <div className="text-[13px] font-medium text-text-primary">Font</div>
+              <div className="text-[12px] text-text-secondary">Applies across the whole workspace</div>
+            </div>
+          </div>
+          <FontDropdown
+            value={settings.fontId}
+            onChange={(fontId) => updateSettings({ fontId })}
+          />
         </div>
 
         <div className="border-t border-border pt-4 space-y-3.5">
@@ -661,6 +679,80 @@ export const SettingsModal: React.FC = () => {
         </div>
       </div>
     </Dialog>
+  );
+};
+
+const FontDropdown: React.FC<{ value: string; onChange: (fontId: string) => void }> = ({
+  value,
+  onChange,
+}) => {
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const selected = getAppFont(value);
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      setOpen(false);
+    };
+    window.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('keydown', onKeyDown, true);
+    return () => {
+      window.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('keydown', onKeyDown, true);
+    };
+  }, [open]);
+
+  return (
+    <div ref={rootRef} className="relative">
+      <button
+        type="button"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        onClick={() => setOpen((current) => !current)}
+        className="flex h-9 w-full items-center justify-between gap-3 rounded-md border border-border bg-surface px-3 text-left text-[13px] text-text-primary shadow-control transition-colors duration-micro hover:border-border-strong"
+        style={{ fontFamily: fontStack(selected) }}
+      >
+        <span className="truncate">{selected.name}</span>
+        <ChevronDown size={14} className={`shrink-0 text-text-tertiary transition-transform ${open ? 'rotate-180' : ''}`} />
+      </button>
+      {open && (
+        <div
+          role="listbox"
+          aria-label="Workspace font"
+          className="absolute z-20 mt-1 max-h-56 w-full overflow-y-auto rounded-md border border-border bg-surface-elevated py-1 shadow-popover"
+        >
+          {APP_FONTS.map((font) => {
+            const active = font.id === selected.id;
+            return (
+              <button
+                key={font.id}
+                type="button"
+                role="option"
+                aria-selected={active}
+                onClick={() => {
+                  onChange(font.id);
+                  setOpen(false);
+                }}
+                className={`flex w-full items-center justify-between gap-2 px-3 py-1.5 text-left text-[13px] ${
+                  active ? 'bg-accent-soft text-text-primary' : 'text-text-secondary hover:bg-surface-hover hover:text-text-primary'
+                }`}
+                style={{ fontFamily: fontStack(font) }}
+              >
+                <span className="truncate">{font.name}</span>
+                {active && <Check size={13} className="shrink-0 text-accent" />}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
   );
 };
 

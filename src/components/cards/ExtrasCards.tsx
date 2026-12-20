@@ -3,12 +3,10 @@ import { ExternalLink, MapPin } from 'lucide-react';
 import type {
   Card,
   DividerContent,
-  HeadingContent,
   LocationContent,
   SwatchContent,
 } from '../../types/domain';
 import { useBoardlyStore } from '../../store/useBoardlyStore';
-import { RichTextEditor } from '../editor/RichTextEditor';
 
 export const SwatchCard: React.FC<{ card: Card<SwatchContent>; isEditing: boolean; inColumn?: boolean }> = ({
   card,
@@ -138,38 +136,6 @@ export const DividerCard: React.FC<{ card: Card<DividerContent>; isEditing: bool
   );
 };
 
-export const HeadingCard: React.FC<{ card: Card<HeadingContent>; isEditing: boolean }> = ({
-  card,
-  isEditing,
-}) => {
-  const theme = useBoardlyStore((s) => s.settings.theme);
-  const updateCard = useBoardlyStore((s) => s.updateCard);
-  const sizeClass =
-    card.content.level === 1
-      ? 'text-[28px] font-bold'
-      : card.content.level === 2
-        ? 'text-[21px] font-bold'
-        : 'text-[16px] font-semibold';
-
-  return (
-    <div className={`flex h-full w-full items-center px-1 ${!isEditing ? 'pointer-events-none' : ''}`}>
-      <div className={`w-full tracking-[-0.025em] ${sizeClass}`}>
-        <RichTextEditor
-          content={card.content.doc}
-          onChange={(doc) => updateCard<HeadingContent>(card.id, { content: { ...card.content, doc } }, true)}
-          editable={isEditing}
-          autoFocus={isEditing}
-          headingStyle
-          lightText={theme === 'dark'}
-          enableSlash={false}
-          placeholder="Heading…"
-          className={sizeClass}
-        />
-      </div>
-    </div>
-  );
-};
-
 export const LocationCard: React.FC<{ card: Card<LocationContent>; isEditing: boolean; inColumn?: boolean }> = ({
   card,
   isEditing,
@@ -245,7 +211,7 @@ export const LocationCard: React.FC<{ card: Card<LocationContent>; isEditing: bo
           </div>
         ) : (
           <div>
-            <div className="truncate text-center font-serif text-[16px] font-semibold tracking-[-0.02em] text-[#1b1b1d]">
+            <div className="truncate text-center font-serif text-[18px] font-normal tracking-[-0.03em] text-[#1b1b1d]">
               {card.content.label || 'Locations'}
             </div>
             {card.content.address ? (

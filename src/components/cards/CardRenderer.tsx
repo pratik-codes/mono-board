@@ -9,6 +9,7 @@ import type {
   EmbedContent,
   FileContent,
   HeadingContent,
+  StyleCardContent,
   ImageContent,
   LinkContent,
   LocationContent,
@@ -28,7 +29,9 @@ import { ImageCard } from './ImageCard';
 import { FileCard } from './FileCard';
 import { EmbedCard } from './EmbedCard';
 import { DrawingCard } from './DrawingCard';
-import { DividerCard, HeadingCard, LocationCard, SwatchCard } from './ExtrasCards';
+import { DividerCard, LocationCard, SwatchCard } from './ExtrasCards';
+import { HeadingCard } from './HeadingCard';
+import { StyleCard } from './StyleCard';
 
 interface CardRendererProps {
   card: Card;
@@ -72,6 +75,8 @@ export const CardRenderer: React.FC<CardRendererProps> = ({
       return <DividerCard card={card as Card<DividerContent>} isEditing={isEditing} />;
     case 'heading':
       return <HeadingCard card={card as Card<HeadingContent>} isEditing={isEditing} />;
+    case 'card':
+      return <StyleCard card={card as Card<StyleCardContent>} isEditing={isEditing} inColumn={inColumn} />;
     case 'location':
       return <LocationCard card={card as Card<LocationContent>} isEditing={isEditing} inColumn={inColumn} />;
     default:

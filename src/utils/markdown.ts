@@ -6,6 +6,7 @@ import type {
   DividerContent,
   EmbedContent,
   HeadingContent,
+  StyleCardContent,
   ImageContent,
   LinkContent,
   LocationContent,
@@ -115,6 +116,12 @@ export function cardToSearchText(card: Card): string {
       break;
     case 'heading':
       parts.push(tiptapToPlainText((card.content as HeadingContent).doc));
+      if ((card.content as HeadingContent).description) {
+        parts.push(tiptapToPlainText((card.content as HeadingContent).description!));
+      }
+      break;
+    case 'card':
+      parts.push(tiptapToPlainText((card.content as StyleCardContent).doc));
       break;
     case 'todo':
       for (const item of (card.content as TodoContent).items) parts.push(item.text);
@@ -192,7 +199,13 @@ function cardToMarkdown(
     }
     case 'heading': {
       const c = card.content as HeadingContent;
-      return `${'#'.repeat(Math.min(6, c.level + 1))} ${tiptapToPlainText(c.doc)}`;
+      const title = `${'#'.repeat(Math.min(6, c.level + 1))} ${tiptapToPlainText(c.doc)}`;
+      const desc = c.description ? tiptapToMarkdown(c.description) : '';
+      return desc ? `${title}\n\n${desc}` : title;
+    }
+    case 'card': {
+      const body = tiptapToMarkdown((card.content as StyleCardContent).doc);
+      return card.title ? `**${card.title}**\n\n${body}` : body;
     }
     case 'todo': {
       const c = card.content as TodoContent;

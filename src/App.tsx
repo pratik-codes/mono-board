@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { useBoardlyStore } from './store/useBoardlyStore';
+import { applyAppFont } from './utils/appFonts';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
 import { TopBar } from './components/toolbar/TopBar';
 import { LeftToolbar } from './components/toolbar/LeftToolbar';
@@ -20,6 +21,7 @@ export const App: React.FC = () => {
   const currentBoardId = useBoardlyStore((s) => s.currentBoardId);
   const boards = useBoardlyStore((s) => s.boards);
   const theme = useBoardlyStore((s) => s.settings.theme);
+  const fontId = useBoardlyStore((s) => s.settings.fontId);
 
   useKeyboardShortcuts();
 
@@ -33,6 +35,10 @@ export const App: React.FC = () => {
     if (theme === 'dark') root.classList.add('dark');
     else root.classList.remove('dark');
   }, [theme]);
+
+  useEffect(() => {
+    applyAppFont(fontId);
+  }, [fontId]);
 
   const currentBoard = currentBoardId ? boards[currentBoardId] : null;
 

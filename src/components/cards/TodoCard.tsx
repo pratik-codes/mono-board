@@ -63,7 +63,7 @@ export const TodoCard: React.FC<{ card: Card<TodoContent>; isEditing: boolean; i
           }}
           onKeyDown={(e) => e.stopPropagation()}
           readOnly={!isEditing}
-          className="w-full bg-transparent text-center font-serif text-[18px] font-semibold tracking-[-0.02em] text-[#1b1b1d] placeholder:text-[#b4b4bc] focus:outline-none"
+          className="w-full bg-transparent text-center font-serif text-[20px] font-normal tracking-[-0.03em] text-[#1b1b1d] placeholder:text-[#b4b4bc] focus:outline-none"
         />
         {items.length > 0 && (
           <span className="text-[11px] text-[#9a9aa2]">

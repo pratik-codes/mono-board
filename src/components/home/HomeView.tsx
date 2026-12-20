@@ -94,7 +94,7 @@ export const HomeView: React.FC = () => {
   const getBoardMeta = (boardId: string) => {
     const bCards = allCards.filter((c) => c.boardId === boardId && c.deletedAt == null);
     const subBoards = activeBoards.filter((b) => b.parentBoardId === boardId).length;
-    const notes = bCards.filter((c) => c.type === 'note' || c.type === 'comment' || c.type === 'heading').length;
+    const notes = bCards.filter((c) => c.type === 'note' || c.type === 'comment' || c.type === 'heading' || c.type === 'card').length;
     const media = bCards.filter((c) => c.type === 'image' || c.type === 'embed' || c.type === 'file' || c.type === 'link').length;
     const tasks = bCards.filter((c) => c.type === 'todo').length;
     return { total: bCards.length, subBoards, notes, media, tasks };
@@ -163,7 +163,7 @@ export const HomeView: React.FC = () => {
                 </>
               )}
             </div>
-            <h1 className="text-[32px] font-semibold leading-none tracking-[-0.032em] text-text-primary">
+            <h1 className="font-serif text-[40px] font-normal leading-none tracking-[-0.03em] text-text-primary">
               Boards
             </h1>
           </div>

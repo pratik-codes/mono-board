@@ -38,7 +38,7 @@ export const NoteCard: React.FC<{ card: Card<NoteContent>; isEditing: boolean; i
           }}
           onKeyDown={(e) => e.stopPropagation()}
           readOnly={!isEditing}
-          className={`mb-1.5 w-full bg-transparent font-serif text-[18px] font-semibold leading-snug tracking-[-0.02em] text-[#1b1b1d] placeholder:text-[#b4b4bc] focus:outline-none ${
+          className={`mb-1.5 w-full bg-transparent font-serif text-[20px] font-normal leading-snug tracking-[-0.03em] text-[#1b1b1d] placeholder:text-[#b4b4bc] focus:outline-none ${
             inColumn ? 'text-center' : ''
           } ${!isEditing ? 'pointer-events-none cursor-default' : ''}`}
         />

@@ -61,7 +61,7 @@ export const ColumnCard: React.FC<{
           }}
           onKeyDown={(e) => e.stopPropagation()}
           readOnly={!isEditing}
-          className="w-full bg-transparent text-center font-serif text-[20px] font-semibold tracking-[-0.02em] text-[#1b1b1d] placeholder:text-[#b4b4bc] focus:outline-none"
+          className="w-full bg-transparent text-center font-serif text-[22px] font-normal tracking-[-0.03em] text-[#1b1b1d] placeholder:text-[#b4b4bc] focus:outline-none"
         />
         <span className="mt-0.5 text-[11.5px] text-[#9a9aa2]">
           {children.length} {children.length === 1 ? 'card' : 'cards'}

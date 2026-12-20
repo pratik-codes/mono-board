@@ -36,7 +36,8 @@ export type CardType =
   | 'swatch'
   | 'divider'
   | 'heading'
-  | 'location';
+  | 'location'
+  | 'card';
 
 export interface CardStyle {
   background?: string;
@@ -151,9 +152,21 @@ export interface DividerContent {
   color?: string;
 }
 
+export type HeadingAlign = 'left' | 'center' | 'right';
+
 export interface HeadingContent {
   doc: JSONContent;
+  description?: JSONContent;
   level: 1 | 2 | 3;
+  align?: HeadingAlign;
+  background?: string | null;
+}
+
+export type StyleCardVariant = 'paper' | 'soft' | 'outline' | 'ink' | 'editorial' | 'quote';
+
+export interface StyleCardContent {
+  variant: StyleCardVariant;
+  doc: JSONContent;
 }
 
 export interface LocationContent {
@@ -180,6 +193,7 @@ export type CardContentMap = {
   divider: DividerContent;
   heading: HeadingContent;
   location: LocationContent;
+  card: StyleCardContent;
 };
 
 export type CardContent = CardContentMap[CardType];
@@ -252,6 +266,7 @@ export interface BoardSettings {
   gridSize: number;
   drawColor: string;
   drawSize: number;
+  fontId: string;
 }
 
 export interface HistorySnapshot {

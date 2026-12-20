@@ -142,9 +142,22 @@ export function getDefaultCardSpec(type: CardType, extra?: Record<string, unknow
       };
     case 'heading':
       return {
-        width: 320,
-        height: 58,
-        content: { doc: createParagraphDoc('Section heading'), level: 2 },
+        width: 480,
+        height: 168,
+        content: {
+          doc: createParagraphDoc('Section heading'),
+          description: createParagraphDoc(''),
+          level: 1,
+          align: 'center',
+          background: null,
+        },
+      };
+    case 'card':
+      return {
+        width: 280,
+        height: 200,
+        title: 'Card title',
+        content: { variant: 'paper', doc: createParagraphDoc('A calm place for a short note.') },
       };
     case 'location':
       return {

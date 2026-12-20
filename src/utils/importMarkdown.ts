@@ -305,9 +305,15 @@ function headingCard(text: string, level: number): MarkdownImportCard {
   const mapped = (level <= 1 ? 1 : level === 2 ? 2 : 3) as 1 | 2 | 3;
   return {
     type: 'heading',
-    width: mapped === 1 ? 520 : 420,
-    height: mapped === 1 ? 62 : mapped === 2 ? 54 : 46,
-    content: { doc: createParagraphDoc(text), level: mapped } satisfies HeadingContent,
+    width: mapped === 1 ? 520 : 440,
+    height: mapped === 1 ? 112 : mapped === 2 ? 96 : 84,
+    content: {
+      doc: createParagraphDoc(text),
+      description: createParagraphDoc(''),
+      level: mapped,
+      align: 'center',
+      background: null,
+    } satisfies HeadingContent,
   };
 }
 

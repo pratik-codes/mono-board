@@ -481,7 +481,7 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ board }) => {
         createBoardCard(board.id, wp.x - 95, wp.y - 66, 'New Board');
       } else {
         const card = addCard(board.id, toolType, wp.x - 130, wp.y - 60);
-        if (['note', 'link', 'comment', 'heading'].includes(toolType)) {
+        if (['note', 'link', 'comment', 'heading', 'card'].includes(toolType)) {
           useBoardlyStore.getState().setEditingCardId(card.id);
         }
       }

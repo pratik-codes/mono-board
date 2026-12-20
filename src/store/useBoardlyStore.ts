@@ -23,6 +23,7 @@ import { buildSeedData } from '../utils/seedData';
 import { revokeAssetUrl } from '../utils/assets';
 import { detectImportKind, parseJsonSnapshot } from '../utils/importFile';
 import { layoutMarkdownCards, parseMarkdownImport } from '../utils/importMarkdown';
+import { applyAppFont, DEFAULT_FONT_ID, getAppFont } from '../utils/appFonts';
 
 const MAX_HISTORY = 80;
 
@@ -33,6 +34,7 @@ const DEFAULT_SETTINGS: BoardSettings = {
   gridSize: 20,
   drawColor: '#0a84ff',
   drawSize: 3,
+  fontId: DEFAULT_FONT_ID,
 };
 
 export interface ToastItem {
@@ -295,6 +297,8 @@ export const useBoardlyStore = create<BoardlyState>((set, get) => ({
     }
 
     const settings = { ...DEFAULT_SETTINGS, ...(savedSettings ?? {}) };
+    settings.fontId = getAppFont(settings.fontId).id;
+    applyAppFont(settings.fontId);
     set({
       initialized: true,
       boards,
@@ -335,6 +339,10 @@ export const useBoardlyStore = create<BoardlyState>((set, get) => ({
 
   updateSettings: (patch) => {
     const next = { ...get().settings, ...patch };
+    if (patch.fontId) {
+      next.fontId = getAppFont(patch.fontId).id;
+      applyAppFont(next.fontId);
+    }
     set({ settings: next });
     void storageAdapter.setSetting('settings', next);
   },

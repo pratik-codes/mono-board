@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import type { BoardCardContent, Card, Viewport } from '../../types/domain';
+import type { BoardCardContent, Card, HeadingContent, StyleCardContent, Viewport } from '../../types/domain';
 import { useBoardlyStore } from '../../store/useBoardlyStore';
 import { pointInRect, snap } from '../../utils/geometry';
 import { CardRenderer } from './CardRenderer';
@@ -9,7 +9,8 @@ type HandleDir = 'n' | 's' | 'e' | 'w' | 'ne' | 'nw' | 'se' | 'sw';
 
 const MIN_SIZES: Record<string, { w: number; h: number }> = {
   divider: { w: 20, h: 16 },
-  heading: { w: 120, h: 36 },
+  heading: { w: 180, h: 76 },
+  card: { w: 180, h: 120 },
   drawing: { w: 24, h: 24 },
   swatch: { w: 96, h: 100 },
   file: { w: 180, h: 72 },
@@ -55,7 +56,12 @@ export const CardShell: React.FC<CardShellProps> = ({ card, viewport, boardCards
   const isSelected = selectedCardIds.includes(card.id);
   const isEditing = editingCardId === card.id;
   const isDropTarget = hoveredColumnId === card.id || hoveredBoardCardId === card.id;
-  const hasShadow = card.type !== 'drawing' && card.type !== 'divider' && card.type !== 'heading';
+  const headingHasBg = card.type === 'heading' && Boolean((card.content as HeadingContent).background);
+  const styleVariant = card.type === 'card' ? (card.content as StyleCardContent).variant : null;
+  const flatStyleCard = styleVariant === 'outline' || styleVariant === 'editorial';
+  const hasShadow =
+    ((card.type !== 'drawing' && card.type !== 'divider' && card.type !== 'heading') || headingHasBg) &&
+    !flatStyleCard;
 
   const startDrag = (e: React.PointerEvent) => {
     if (e.button !== 0) return;
@@ -248,12 +254,18 @@ export const CardShell: React.FC<CardShellProps> = ({ card, viewport, boardCards
       if (targetId) openBoard(targetId);
       return;
     }
-    if (['note', 'todo', 'comment', 'table', 'column', 'link', 'swatch', 'divider', 'heading', 'location', 'image'].includes(card.type)) {
+    if (['note', 'todo', 'comment', 'table', 'column', 'link', 'swatch', 'divider', 'heading', 'location', 'image', 'card'].includes(card.type)) {
       setEditingCardId(card.id);
     }
   };
 
   const editableCard = card.type !== 'drawing' && card.type !== 'file' && card.type !== 'embed';
+  const displayHeight =
+    isEditing && card.type === 'heading'
+      ? Math.max(card.height, 128)
+      : isEditing && card.type === 'card'
+        ? Math.max(card.height, 228)
+        : card.height;
 
   return (
     <div
@@ -265,7 +277,7 @@ export const CardShell: React.FC<CardShellProps> = ({ card, viewport, boardCards
         left: card.x,
         top: card.y,
         width: card.width,
-        height: card.height,
+        height: displayHeight,
         zIndex: isEditing ? 9000 : isSelected ? card.zIndex + 500 : card.zIndex,
       }}
       className={`group rounded-[10px] transition-shadow duration-micro ease-apple ${
