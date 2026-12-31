@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { fetchCurrentUser, type AuthUser } from '../../auth/api';
-import { MonoBoardMark } from '../ui/primitives';
+import { Button, MonoBoardMark } from '../ui/primitives';
 import { AuthScreen } from './AuthScreen';
 
 export const AuthGate: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -8,8 +8,10 @@ export const AuthGate: React.FC<{ children: React.ReactNode }> = ({ children }) 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
+  const checkSession = useCallback(() => {
     let cancelled = false;
+    setLoading(true);
+    setError(null);
     void fetchCurrentUser()
       .then((next) => {
         if (!cancelled) setUser(next);
@@ -26,6 +28,8 @@ export const AuthGate: React.FC<{ children: React.ReactNode }> = ({ children }) 
       cancelled = true;
     };
   }, []);
+
+  useEffect(() => checkSession(), [checkSession]);
 
   if (loading) {
     return (
@@ -45,6 +49,9 @@ export const AuthGate: React.FC<{ children: React.ReactNode }> = ({ children }) 
           <MonoBoardMark />
           <p className="mt-4 text-[14px] font-medium">Could not open the workspace</p>
           <p className="mt-1 text-[12.5px] text-text-secondary">{error}</p>
+          <Button variant="primary" className="mt-4" onClick={() => checkSession()}>
+            Try again
+          </Button>
         </div>
       </div>
     );

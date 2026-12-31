@@ -28,7 +28,11 @@ export async function migrateLocalDataIfRemoteEmpty(remote: StorageAdapter): Pro
   if (cards.length) await remote.upsertCards(cards);
   if (connections.length) await remote.upsertConnections(connections);
   for (const asset of assets) {
-    await remote.putAsset(asset);
+    try {
+      await remote.putAsset(asset);
+    } catch (err) {
+      console.error('mono/board asset migration failed:', asset.id, err);
+    }
   }
   if (settings !== undefined) await remote.setSetting('settings', settings);
   if (lastBoardId !== undefined) await remote.setSetting('lastBoardId', lastBoardId);

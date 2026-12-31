@@ -24,7 +24,7 @@ import {
   upsertPayloads,
 } from './db';
 import { isDatabaseEnabled, loadEnvFile } from './env';
-import { getPathname, getQuery, readJson, sendEmpty, sendJson } from './http';
+import { getPathname, getQuery, readBuffer, readJson, sendBinary, sendEmpty, sendJson } from './http';
 import {
   hashPassword,
   isValidEmail,
@@ -219,7 +219,8 @@ export async function handleApiRequest(req: IncomingMessage, res: ServerResponse
     }
 
     if (pathname === '/assets' && req.method === 'GET') {
-      sendJson(res, 200, { items: await listAssets(user.id) });
+      const items = (await listAssets(user.id)).map(({ dataUrl: _dataUrl, ...meta }) => meta);
+      sendJson(res, 200, { items });
       return;
     }
     if (pathname.startsWith('/assets/') && req.method === 'GET') {
@@ -229,29 +230,64 @@ export async function handleApiRequest(req: IncomingMessage, res: ServerResponse
         sendJson(res, 404, { error: 'Asset not found.' });
         return;
       }
-      sendJson(res, 200, asset);
+      const accept = String(req.headers.accept ?? '');
+      if (accept.includes('application/json')) {
+        sendJson(res, 200, asset);
+        return;
+      }
+      const comma = asset.dataUrl.indexOf(',');
+      const base64 = comma >= 0 ? asset.dataUrl.slice(comma + 1) : asset.dataUrl;
+      sendBinary(res, 200, Buffer.from(base64, 'base64'), {
+        'Content-Type': asset.mimeType || 'application/octet-stream',
+        'X-Asset-Name': encodeURIComponent(asset.name),
+        'X-Asset-Size': String(asset.size),
+        'X-Asset-Created-At': String(asset.createdAt),
+      });
       return;
     }
     if (pathname.startsWith('/assets/') && req.method === 'PUT') {
       const id = decodeURIComponent(pathname.slice('/assets/'.length));
-      const body = await readJson<{
-        mimeType?: string;
-        name?: string;
-        size?: number;
-        createdAt?: number;
-        dataUrl?: string;
-      }>(req);
-      if (!body.dataUrl || !body.mimeType || !body.name) {
+      const contentType = String(req.headers['content-type'] ?? '');
+      if (contentType.includes('application/json')) {
+        const body = await readJson<{
+          mimeType?: string;
+          name?: string;
+          size?: number;
+          createdAt?: number;
+          dataUrl?: string;
+        }>(req);
+        if (!body.dataUrl || !body.mimeType || !body.name) {
+          sendJson(res, 400, { error: 'Asset payload is incomplete.' });
+          return;
+        }
+        await putAsset(user.id, {
+          id,
+          mimeType: body.mimeType,
+          name: body.name,
+          size: Number(body.size ?? 0),
+          createdAt: Number(body.createdAt ?? Date.now()),
+          dataUrl: body.dataUrl,
+        });
+        sendEmpty(res);
+        return;
+      }
+
+      const buffer = await readBuffer(req);
+      if (buffer.length === 0) {
         sendJson(res, 400, { error: 'Asset payload is incomplete.' });
         return;
       }
+      const mimeType = contentType.split(';')[0]?.trim() || 'application/octet-stream';
+      const nameHeader = req.headers['x-asset-name'];
+      const name = typeof nameHeader === 'string' ? decodeURIComponent(nameHeader) : id;
+      const dataUrl = `data:${mimeType};base64,${buffer.toString('base64')}`;
       await putAsset(user.id, {
         id,
-        mimeType: body.mimeType,
-        name: body.name,
-        size: Number(body.size ?? 0),
-        createdAt: Number(body.createdAt ?? Date.now()),
-        dataUrl: body.dataUrl,
+        mimeType,
+        name,
+        size: buffer.length,
+        createdAt: Date.now(),
+        dataUrl,
       });
       sendEmpty(res);
       return;

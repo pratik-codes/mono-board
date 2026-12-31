@@ -1,5 +1,5 @@
 import type { Asset, Board, Card, Connection } from '../types/domain';
-import { apiFetch } from '../auth/api';
+import { apiFetch, apiFetchRaw } from '../auth/api';
 import { blobToDataUrl, dataUrlToBlob } from './codec';
 import type { SerializedAsset, StorageAdapter, StorageSnapshot } from './StorageAdapter';
 
@@ -81,29 +81,42 @@ export class RemoteStorageAdapter implements StorageAdapter {
 
   async getAsset(id: string): Promise<Asset | undefined> {
     try {
-      const row = await apiFetch<SerializedRemoteAsset>(`/assets/${encodeURIComponent(id)}`);
-      return toAsset(row);
+      const res = await apiFetchRaw(`/assets/${encodeURIComponent(id)}`, {
+        headers: { Accept: 'application/octet-stream' },
+      });
+      const blob = await res.blob();
+      const nameHeader = res.headers.get('X-Asset-Name');
+      return {
+        id,
+        blob,
+        mimeType: res.headers.get('Content-Type') || blob.type || 'application/octet-stream',
+        name: nameHeader ? decodeURIComponent(nameHeader) : id,
+        size: Number(res.headers.get('X-Asset-Size') || blob.size),
+        createdAt: Number(res.headers.get('X-Asset-Created-At') || Date.now()),
+      };
     } catch {
       return undefined;
     }
   }
 
   async listAssets(): Promise<Asset[]> {
-    const data = await apiFetch<{ items: SerializedRemoteAsset[] }>('/assets');
-    return data.items.map(toAsset);
+    const data = await apiFetch<{ items: Array<Omit<SerializedRemoteAsset, 'dataUrl'>> }>('/assets');
+    const assets: Asset[] = [];
+    for (const item of data.items) {
+      const asset = await this.getAsset(item.id);
+      if (asset) assets.push(asset);
+    }
+    return assets;
   }
 
   async putAsset(asset: Asset): Promise<void> {
-    const dataUrl = await blobToDataUrl(asset.blob);
     await apiFetch(`/assets/${encodeURIComponent(asset.id)}`, {
       method: 'PUT',
-      body: JSON.stringify({
-        mimeType: asset.mimeType,
-        name: asset.name,
-        size: asset.size,
-        createdAt: asset.createdAt,
-        dataUrl,
-      }),
+      headers: {
+        'Content-Type': asset.mimeType || 'application/octet-stream',
+        'X-Asset-Name': encodeURIComponent(asset.name),
+      },
+      body: asset.blob,
     });
   }
 

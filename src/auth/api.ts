@@ -25,7 +25,9 @@ async function parseError(res: Response): Promise<string> {
 
 export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
-  if (init.body && !headers.has('Content-Type')) {
+  const isBinaryBody =
+    typeof Blob !== 'undefined' && (init.body instanceof Blob || init.body instanceof ArrayBuffer);
+  if (init.body && !isBinaryBody && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
   }
   const res = await fetch(`/api${path}`, {
@@ -39,12 +41,36 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
   if (res.status === 204) return undefined as T;
   const text = await res.text();
   if (!text) return undefined as T;
-  return JSON.parse(text) as T;
+  try {
+    return JSON.parse(text) as T;
+  } catch {
+    throw new AuthRequestError('The workspace server returned an unexpected response.', res.status);
+  }
+}
+
+export async function apiFetchRaw(path: string, init: RequestInit = {}): Promise<Response> {
+  const res = await fetch(`/api${path}`, {
+    ...init,
+    credentials: 'include',
+  });
+  if (!res.ok) {
+    throw new AuthRequestError(await parseError(res), res.status);
+  }
+  return res;
 }
 
 export async function fetchCurrentUser(): Promise<AuthUser | null> {
-  const data = await apiFetch<{ user: AuthUser | null }>('/auth/me');
-  return data.user;
+  let lastError: unknown;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const data = await apiFetch<{ user: AuthUser | null }>('/auth/me');
+      return data.user;
+    } catch (err) {
+      lastError = err;
+      await new Promise((resolve) => window.setTimeout(resolve, 250 * (attempt + 1)));
+    }
+  }
+  throw lastError instanceof Error ? lastError : new Error('Unable to reach the workspace server.');
 }
 
 export async function loginWithPassword(email: string, password: string): Promise<AuthUser> {

@@ -15,6 +15,39 @@ export function sendEmpty(res: ServerResponse, status = 204) {
   res.end();
 }
 
+export function sendBinary(
+  res: ServerResponse,
+  status: number,
+  body: Buffer,
+  headers: Record<string, string>
+) {
+  res.statusCode = status;
+  res.setHeader('Cache-Control', 'no-store');
+  for (const [key, value] of Object.entries(headers)) {
+    res.setHeader(key, value);
+  }
+  res.end(body);
+}
+
+export async function readBuffer(req: IncomingMessage): Promise<Buffer> {
+  const withBody = req as RequestWithBody;
+  if (Buffer.isBuffer(withBody.body)) return withBody.body;
+  if (typeof withBody.body === 'string') return Buffer.from(withBody.body);
+  if (withBody.body instanceof Uint8Array) return Buffer.from(withBody.body);
+
+  const chunks: Buffer[] = [];
+  let size = 0;
+  for await (const chunk of req) {
+    const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+    size += buf.length;
+    if (size > MAX_BODY_BYTES) {
+      throw Object.assign(new Error('Request body too large'), { status: 413 });
+    }
+    chunks.push(buf);
+  }
+  return Buffer.concat(chunks);
+}
+
 type RequestWithBody = IncomingMessage & { body?: unknown };
 
 function parseBodyValue<T>(value: unknown): T {

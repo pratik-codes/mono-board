@@ -418,6 +418,31 @@ function sendEmpty(res, status = 204) {
   res.statusCode = status;
   res.end();
 }
+function sendBinary(res, status, body, headers) {
+  res.statusCode = status;
+  res.setHeader("Cache-Control", "no-store");
+  for (const [key, value] of Object.entries(headers)) {
+    res.setHeader(key, value);
+  }
+  res.end(body);
+}
+async function readBuffer(req) {
+  const withBody = req;
+  if (Buffer.isBuffer(withBody.body)) return withBody.body;
+  if (typeof withBody.body === "string") return Buffer.from(withBody.body);
+  if (withBody.body instanceof Uint8Array) return Buffer.from(withBody.body);
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of req) {
+    const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+    size += buf.length;
+    if (size > MAX_BODY_BYTES) {
+      throw Object.assign(new Error("Request body too large"), { status: 413 });
+    }
+    chunks.push(buf);
+  }
+  return Buffer.concat(chunks);
+}
 function parseBodyValue(value) {
   if (value == null || value === "") return {};
   if (typeof value === "string") return JSON.parse(value);
@@ -629,7 +654,8 @@ async function handleApiRequest(req, res) {
       return;
     }
     if (pathname === "/assets" && req.method === "GET") {
-      sendJson(res, 200, { items: await listAssets(user.id) });
+      const items = (await listAssets(user.id)).map(({ dataUrl: _dataUrl, ...meta }) => meta);
+      sendJson(res, 200, { items });
       return;
     }
     if (pathname.startsWith("/assets/") && req.method === "GET") {
@@ -639,23 +665,57 @@ async function handleApiRequest(req, res) {
         sendJson(res, 404, { error: "Asset not found." });
         return;
       }
-      sendJson(res, 200, asset);
+      const accept = String(req.headers.accept ?? "");
+      if (accept.includes("application/json")) {
+        sendJson(res, 200, asset);
+        return;
+      }
+      const comma = asset.dataUrl.indexOf(",");
+      const base64 = comma >= 0 ? asset.dataUrl.slice(comma + 1) : asset.dataUrl;
+      sendBinary(res, 200, Buffer.from(base64, "base64"), {
+        "Content-Type": asset.mimeType || "application/octet-stream",
+        "X-Asset-Name": encodeURIComponent(asset.name),
+        "X-Asset-Size": String(asset.size),
+        "X-Asset-Created-At": String(asset.createdAt)
+      });
       return;
     }
     if (pathname.startsWith("/assets/") && req.method === "PUT") {
       const id = decodeURIComponent(pathname.slice("/assets/".length));
-      const body = await readJson(req);
-      if (!body.dataUrl || !body.mimeType || !body.name) {
+      const contentType = String(req.headers["content-type"] ?? "");
+      if (contentType.includes("application/json")) {
+        const body = await readJson(req);
+        if (!body.dataUrl || !body.mimeType || !body.name) {
+          sendJson(res, 400, { error: "Asset payload is incomplete." });
+          return;
+        }
+        await putAsset(user.id, {
+          id,
+          mimeType: body.mimeType,
+          name: body.name,
+          size: Number(body.size ?? 0),
+          createdAt: Number(body.createdAt ?? Date.now()),
+          dataUrl: body.dataUrl
+        });
+        sendEmpty(res);
+        return;
+      }
+      const buffer = await readBuffer(req);
+      if (buffer.length === 0) {
         sendJson(res, 400, { error: "Asset payload is incomplete." });
         return;
       }
+      const mimeType = contentType.split(";")[0]?.trim() || "application/octet-stream";
+      const nameHeader = req.headers["x-asset-name"];
+      const name = typeof nameHeader === "string" ? decodeURIComponent(nameHeader) : id;
+      const dataUrl = `data:${mimeType};base64,${buffer.toString("base64")}`;
       await putAsset(user.id, {
         id,
-        mimeType: body.mimeType,
-        name: body.name,
-        size: Number(body.size ?? 0),
-        createdAt: Number(body.createdAt ?? Date.now()),
-        dataUrl: body.dataUrl
+        mimeType,
+        name,
+        size: buffer.length,
+        createdAt: Date.now(),
+        dataUrl
       });
       sendEmpty(res);
       return;

@@ -19,6 +19,7 @@ import {
 
 const WorkspaceApp: React.FC = () => {
   const initialized = useBoardlyStore((s) => s.initialized);
+  const initError = useBoardlyStore((s) => s.initError);
   const init = useBoardlyStore((s) => s.init);
   const currentBoardId = useBoardlyStore((s) => s.currentBoardId);
   const boards = useBoardlyStore((s) => s.boards);
@@ -69,11 +70,25 @@ const WorkspaceApp: React.FC = () => {
   if (!initialized) {
     return (
       <div className="flex h-full w-full items-center justify-center bg-bg text-text-primary">
-        <div className="flex flex-col items-center gap-3">
+        <div className="flex max-w-sm flex-col items-center gap-3 px-6 text-center">
           <MonoBoardMark />
-          <div className="text-[12px] text-text-tertiary">
-            {databaseMode ? 'Opening workspace…' : 'Opening local workspace…'}
-          </div>
+          {initError ? (
+            <>
+              <p className="text-[14px] font-medium">Could not open the workspace</p>
+              <p className="text-[12.5px] text-text-secondary">{initError}</p>
+              <button
+                type="button"
+                className="rounded-md bg-ink px-3 py-1.5 text-[12.5px] font-medium text-ink-contrast"
+                onClick={() => window.location.reload()}
+              >
+                Try again
+              </button>
+            </>
+          ) : (
+            <div className="text-[12px] text-text-tertiary">
+              {databaseMode ? 'Opening workspace…' : 'Opening local workspace…'}
+            </div>
+          )}
         </div>
       </div>
     );

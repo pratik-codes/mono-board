@@ -47,6 +47,7 @@ export interface ToastItem {
 
 interface BoardlyState {
   initialized: boolean;
+  initError: string | null;
   saving: boolean;
 
   boards: Record<string, Board>;
@@ -224,6 +225,7 @@ function queueSnapshotDiff(prev: HistorySnapshot, next: HistorySnapshot) {
 
 export const useBoardlyStore = create<BoardlyState>((set, get) => ({
   initialized: false,
+  initError: null,
   saving: false,
 
   boards: {},
@@ -252,6 +254,8 @@ export const useBoardlyStore = create<BoardlyState>((set, get) => ({
 
   init: async () => {
     if (get().initialized) return;
+    set({ initError: null });
+    try {
     await storageAdapter.init();
     if (isDatabaseMode()) {
       await migrateLocalDataIfRemoteEmpty(storageAdapter);
@@ -306,12 +310,20 @@ export const useBoardlyStore = create<BoardlyState>((set, get) => ({
     applyAppFont(settings.fontId);
     set({
       initialized: true,
+      initError: null,
       boards,
       cards,
       connections,
       settings,
       currentBoardId: initialBoardId,
     });
+    } catch (err) {
+      console.error('mono/board workspace init failed:', err);
+      set({
+        initialized: false,
+        initError: err instanceof Error ? err.message : 'Could not open the workspace.',
+      });
+    }
   },
 
   flushSave: async () => {
