@@ -11,6 +11,10 @@ dist-ssr
 .env.*
 !.env.example
 
+# local sqlite fallback
+data
+*.db
+
 # vercel
 .vercel
 

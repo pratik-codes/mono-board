@@ -1,5 +1,5 @@
 import { nanoid } from 'nanoid';
-import { storageAdapter } from '../storage/DexieStorageAdapter';
+import { storageAdapter } from '../storage';
 import type { Asset } from '../types/domain';
 
 const objectUrlCache = new Map<string, string>();

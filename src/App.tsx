@@ -6,7 +6,9 @@ import { TopBar } from './components/toolbar/TopBar';
 import { LeftToolbar } from './components/toolbar/LeftToolbar';
 import { InfiniteCanvas } from './components/canvas/InfiniteCanvas';
 import { HomeView } from './components/home/HomeView';
+import { AuthGate } from './components/auth/AuthGate';
 import { MonoBoardMark } from './components/ui/primitives';
+import { isDatabaseMode } from './config/features';
 import {
   ExportModal,
   SearchModal,
@@ -15,13 +17,14 @@ import {
   TrashDrawer,
 } from './components/toolbar/Overlays';
 
-export const App: React.FC = () => {
+const WorkspaceApp: React.FC = () => {
   const initialized = useBoardlyStore((s) => s.initialized);
   const init = useBoardlyStore((s) => s.init);
   const currentBoardId = useBoardlyStore((s) => s.currentBoardId);
   const boards = useBoardlyStore((s) => s.boards);
   const theme = useBoardlyStore((s) => s.settings.theme);
   const fontId = useBoardlyStore((s) => s.settings.fontId);
+  const databaseMode = isDatabaseMode();
 
   useKeyboardShortcuts();
 
@@ -40,6 +43,27 @@ export const App: React.FC = () => {
     applyAppFont(fontId);
   }, [fontId]);
 
+  // Keep chrome (navbar + sidebar) at a fixed size. Trackpad pinch / Ctrl-scroll
+  // must not trigger browser page zoom; only the canvas should scale.
+  useEffect(() => {
+    const preventBrowserZoom = (e: WheelEvent) => {
+      if (e.ctrlKey || e.metaKey) e.preventDefault();
+    };
+    const preventGesture = (e: Event) => {
+      e.preventDefault();
+    };
+    window.addEventListener('wheel', preventBrowserZoom, { passive: false });
+    document.addEventListener('gesturestart', preventGesture);
+    document.addEventListener('gesturechange', preventGesture);
+    document.addEventListener('gestureend', preventGesture);
+    return () => {
+      window.removeEventListener('wheel', preventBrowserZoom);
+      document.removeEventListener('gesturestart', preventGesture);
+      document.removeEventListener('gesturechange', preventGesture);
+      document.removeEventListener('gestureend', preventGesture);
+    };
+  }, []);
+
   const currentBoard = currentBoardId ? boards[currentBoardId] : null;
 
   if (!initialized) {
@@ -47,7 +71,9 @@ export const App: React.FC = () => {
       <div className="flex h-full w-full items-center justify-center bg-bg text-text-primary">
         <div className="flex flex-col items-center gap-3">
           <MonoBoardMark />
-          <div className="text-[12px] text-text-tertiary">Opening local workspace…</div>
+          <div className="text-[12px] text-text-tertiary">
+            {databaseMode ? 'Opening workspace…' : 'Opening local workspace…'}
+          </div>
         </div>
       </div>
     );
@@ -78,6 +104,15 @@ export const App: React.FC = () => {
       <SettingsModal />
       <ToastContainer />
     </div>
+  );
+};
+
+export const App: React.FC = () => {
+  if (!isDatabaseMode()) return <WorkspaceApp />;
+  return (
+    <AuthGate>
+      <WorkspaceApp />
+    </AuthGate>
   );
 };
 

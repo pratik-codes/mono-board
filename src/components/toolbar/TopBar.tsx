@@ -7,9 +7,12 @@ import {
   Redo2,
   Search,
   Settings,
+  LogOut,
   Share2,
   Undo2,
 } from 'lucide-react';
+import { logout } from '../../auth/api';
+import { isDatabaseMode } from '../../config/features';
 import { useBoardlyStore } from '../../store/useBoardlyStore';
 import { computeFitViewport, getCardBounds } from '../../utils/geometry';
 import { boardToMarkdown } from '../../utils/markdown';
@@ -75,6 +78,14 @@ export const TopBar: React.FC = () => {
     setZoomOpen(false);
   };
 
+  const handleLogout = async () => {
+    try {
+      await logout();
+    } finally {
+      window.location.reload();
+    }
+  };
+
   const handleShare = async () => {
     if (!currentBoard) {
       toast('Open a board to copy its Markdown summary', 'info');
@@ -90,7 +101,7 @@ export const TopBar: React.FC = () => {
   };
 
   return (
-    <header className="mb-glass relative z-30 flex h-12 w-full shrink-0 items-center justify-between gap-3 border-b border-border px-3">
+    <header className="mb-glass relative z-30 flex h-12 w-full shrink-0 items-center justify-between gap-3 border-b border-border px-3 [transform:none]">
       {/* Left: Brand mark + Breadcrumbs */}
       <div className="flex min-w-0 items-center gap-2">
         <button
@@ -254,6 +265,12 @@ export const TopBar: React.FC = () => {
           <Download size={13} strokeWidth={1.8} />
           <span className="hidden sm:inline">Export</span>
         </Button>
+
+        {isDatabaseMode() && (
+          <IconButton onClick={() => void handleLogout()} title="Sign out" aria-label="Sign out">
+            <LogOut size={14} strokeWidth={1.6} />
+          </IconButton>
+        )}
       </div>
     </header>
   );

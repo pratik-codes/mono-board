@@ -134,6 +134,7 @@ body,
   margin: 0;
   padding: 0;
   overflow: hidden;
+  overscroll-behavior: none;
   background: var(--color-background);
   color: var(--color-text-primary);
   font-family: var(--font-sans);

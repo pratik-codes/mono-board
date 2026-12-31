@@ -10,6 +10,7 @@ import {
   Trash2,
   Upload,
 } from 'lucide-react';
+import { isDatabaseMode } from '../../config/features';
 import { useBoardlyStore } from '../../store/useBoardlyStore';
 import { formatRelativeTime } from '../../utils/format';
 import { Button, IconButton, Input } from '../ui/primitives';
@@ -150,7 +151,7 @@ export const HomeView: React.FC = () => {
             <div className="mb-2 flex flex-wrap items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.08em] text-text-tertiary">
               <span className="inline-flex items-center gap-1.5">
                 <span className="h-1.5 w-1.5 rounded-full bg-success" />
-                Local Vault
+                {isDatabaseMode() ? 'Cloud Vault' : 'Local Vault'}
               </span>
               <span>·</span>
               <span>{String(activeBoards.length).padStart(2, '0')} boards</span>

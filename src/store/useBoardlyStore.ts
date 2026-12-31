@@ -1,6 +1,8 @@
 import { create } from 'zustand';
 import { nanoid } from 'nanoid';
-import { storageAdapter } from '../storage/DexieStorageAdapter';
+import { isDatabaseMode } from '../config/features';
+import { storageAdapter } from '../storage';
+import { migrateLocalDataIfRemoteEmpty } from '../storage/migrateLocalToRemote';
 import { SyncManager } from '../storage/syncManager';
 import type { StorageSnapshot } from '../storage/StorageAdapter';
 import type {
@@ -251,6 +253,9 @@ export const useBoardlyStore = create<BoardlyState>((set, get) => ({
   init: async () => {
     if (get().initialized) return;
     await storageAdapter.init();
+    if (isDatabaseMode()) {
+      await migrateLocalDataIfRemoteEmpty(storageAdapter);
+    }
     syncManager = new SyncManager(storageAdapter, 260, (saving) => set({ saving }));
 
     window.addEventListener('beforeunload', () => {

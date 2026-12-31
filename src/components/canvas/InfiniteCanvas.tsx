@@ -91,12 +91,25 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ board }) => {
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
-    const prevent = (event: Event) => event.preventDefault();
-    el.addEventListener('gesturestart', prevent);
-    el.addEventListener('gesturechange', prevent);
+    let startZoom = 1;
+    const onStart = (event: Event) => {
+      event.preventDefault();
+      startZoom = viewportRef.current.zoom;
+    };
+    const onChange = (event: Event) => {
+      event.preventDefault();
+      const gesture = event as Event & { scale?: number; clientX?: number; clientY?: number };
+      if (typeof gesture.scale !== 'number') return;
+      const rect = el.getBoundingClientRect();
+      const clientX = gesture.clientX ?? rect.left + rect.width / 2;
+      const clientY = gesture.clientY ?? rect.top + rect.height / 2;
+      zoomAroundRef.current(clientX, clientY, startZoom * gesture.scale);
+    };
+    el.addEventListener('gesturestart', onStart);
+    el.addEventListener('gesturechange', onChange);
     return () => {
-      el.removeEventListener('gesturestart', prevent);
-      el.removeEventListener('gesturechange', prevent);
+      el.removeEventListener('gesturestart', onStart);
+      el.removeEventListener('gesturechange', onChange);
     };
   }, []);
 
@@ -254,32 +267,41 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ board }) => {
     return () => window.removeEventListener('paste', onPaste);
   }, [addFileAt, addUrlAt, size, viewport]);
 
-  // Wheel pan + Ctrl/Cmd zoom around cursor
-  const handleWheel = (e: React.WheelEvent) => {
-    e.preventDefault();
-    const rect = containerRef.current?.getBoundingClientRect();
-    if (!rect) return;
+  // Wheel pan + Ctrl/Cmd zoom around cursor. Native non-passive listener so
+  // preventDefault can stop the browser from zooming the whole page.
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
 
-    if (e.ctrlKey || e.metaKey) {
-      const mx = e.clientX - rect.left;
-      const my = e.clientY - rect.top;
-      const factor = Math.exp(-e.deltaY * 0.0022);
-      const nextZoom = clamp(viewport.zoom * factor, 0.25, 4);
-      const wx = (mx - viewport.x) / viewport.zoom;
-      const wy = (my - viewport.y) / viewport.zoom;
-      updateBoardViewport(board.id, {
-        x: mx - wx * nextZoom,
-        y: my - wy * nextZoom,
-        zoom: nextZoom,
-      });
-    } else {
-      updateBoardViewport(board.id, {
-        x: viewport.x - e.deltaX,
-        y: viewport.y - e.deltaY,
-        zoom: viewport.zoom,
-      });
-    }
-  };
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const rect = el.getBoundingClientRect();
+      const vp = viewportRef.current;
+
+      if (e.ctrlKey || e.metaKey) {
+        const mx = e.clientX - rect.left;
+        const my = e.clientY - rect.top;
+        const factor = Math.exp(-e.deltaY * 0.0022);
+        const nextZoom = clamp(vp.zoom * factor, 0.25, 4);
+        const wx = (mx - vp.x) / vp.zoom;
+        const wy = (my - vp.y) / vp.zoom;
+        updateBoardViewport(board.id, {
+          x: mx - wx * nextZoom,
+          y: my - wy * nextZoom,
+          zoom: nextZoom,
+        });
+      } else {
+        updateBoardViewport(board.id, {
+          x: vp.x - e.deltaX,
+          y: vp.y - e.deltaY,
+          zoom: vp.zoom,
+        });
+      }
+    };
+
+    el.addEventListener('wheel', onWheel, { passive: false });
+    return () => el.removeEventListener('wheel', onWheel);
+  }, [board.id, updateBoardViewport]);
 
   const zoomAround = (clientX: number, clientY: number, nextZoom: number) => {
     const rect = containerRef.current?.getBoundingClientRect();
@@ -349,11 +371,7 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ board }) => {
     }
 
     const vp = viewportRef.current;
-    const shouldPan =
-      e.button === 1 ||
-      spaceDown ||
-      activeTool === 'pan' ||
-      (e.button === 0 && !e.shiftKey && activeTool === 'select');
+    const shouldPan = e.button === 1 || spaceDown || activeTool === 'pan';
     if (shouldPan) {
       e.preventDefault();
       clearSelection();
@@ -448,8 +466,9 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ board }) => {
       setMarquee(null);
       if (Math.hypot(curX - startX, curY - startY) < 6) return;
 
-      const a = screenToWorld(Math.min(startX, curX), Math.min(startY, curY), viewport);
-      const b = screenToWorld(Math.max(startX, curX), Math.max(startY, curY), viewport);
+      const currentVp = viewportRef.current;
+      const a = screenToWorld(Math.min(startX, curX), Math.min(startY, curY), currentVp);
+      const b = screenToWorld(Math.max(startX, curX), Math.max(startY, curY), currentVp);
       const selRect: Rect = { x: a.x, y: a.y, width: b.x - a.x, height: b.y - a.y };
       const hits = boardCards.filter((c) => rectsIntersect(c, selRect)).map((c) => c.id);
       if (hits.length) setSelection(hits);
@@ -511,7 +530,6 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ board }) => {
     <div
       ref={containerRef}
       data-canvas-root="true"
-      onWheel={handleWheel}
       onPointerDown={handlePointerDown}
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
@@ -519,7 +537,7 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ board }) => {
       className={`relative h-full w-full overflow-hidden bg-bg touch-none ${
         isPanning
           ? 'cursor-grabbing'
-          : spaceDown || activeTool === 'pan' || activeTool === 'select'
+          : spaceDown || activeTool === 'pan'
             ? 'cursor-grab'
             : activeTool === 'line'
               ? 'cursor-crosshair'
@@ -593,7 +611,7 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ board }) => {
               Empty canvas
             </p>
             <p className="mt-1 text-[12.5px] text-text-tertiary">
-              Drag the canvas to move around, pinch to zoom, or add an element from the toolbar.
+              Drag to select elements, two-finger scroll to pan, pinch to zoom, or add an element from the toolbar.
             </p>
           </div>
         </div>

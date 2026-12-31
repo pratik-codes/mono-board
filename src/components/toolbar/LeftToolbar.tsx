@@ -145,7 +145,7 @@ export const LeftToolbar: React.FC = () => {
   return (
     <aside
       aria-label="Canvas elements"
-      className="mb-glass fixed bottom-3 left-3 right-3 z-30 flex flex-row items-center justify-between gap-1 rounded-xl border border-border px-1.5 py-1.5 shadow-popover md:static md:h-full md:w-[64px] md:shrink-0 md:flex-col md:rounded-none md:border-y-0 md:border-l-0 md:border-r md:px-1.5 md:py-2 md:shadow-none"
+      className="mb-glass fixed bottom-3 left-3 right-3 z-30 flex flex-row items-center justify-between gap-1 rounded-xl border border-border px-1.5 py-1.5 shadow-popover [transform:none] md:static md:h-full md:w-[64px] md:shrink-0 md:flex-col md:rounded-none md:border-y-0 md:border-l-0 md:border-r md:px-1.5 md:py-2 md:shadow-none"
     >
       <div className="flex flex-1 flex-row items-center gap-0.5 overflow-x-auto md:w-full md:flex-col md:overflow-x-visible md:overflow-y-auto">
         <button type="button" className={itemClass()} onClick={() => spawn('note')} {...dragProps('note')} title="Note (drag or click)">

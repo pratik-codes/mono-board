@@ -21,7 +21,7 @@ import {
 } from 'lucide-react';
 import { toPng } from 'html-to-image';
 import { useBoardlyStore } from '../../store/useBoardlyStore';
-import { storageAdapter } from '../../storage/DexieStorageAdapter';
+import { storageAdapter } from '../../storage';
 import { boardToMarkdown, cardToSearchText } from '../../utils/markdown';
 import { downloadBlob, formatRelativeTime, sanitizeFilename } from '../../utils/format';
 import { Button, Dialog, IconButton, Kbd, Toggle } from '../ui/primitives';
