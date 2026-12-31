@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { nanoid } from 'nanoid';
 import { isDatabaseMode } from '../config/features';
+import { parsePath } from '../routing/paths';
 import { storageAdapter } from '../storage';
 import { migrateLocalDataIfRemoteEmpty } from '../storage/migrateLocalToRemote';
 import { SyncManager } from '../storage/syncManager';
@@ -297,11 +298,11 @@ export const useBoardlyStore = create<BoardlyState>((set, get) => ({
       for (const c of cardList) cards[c.id] = c;
       for (const conn of connList) connections[conn.id] = conn;
 
-      if (lastBoardId && boards[lastBoardId] && boards[lastBoardId].deletedAt == null) {
-        initialBoardId = lastBoardId;
+      const route = typeof window !== 'undefined' ? parsePath() : { kind: 'home' as const };
+      if (route.kind === 'board' && boards[route.id] && boards[route.id].deletedAt == null) {
+        initialBoardId = route.id;
       } else {
-        const firstRoot = boardList.find((b) => b.parentBoardId == null && b.deletedAt == null);
-        initialBoardId = firstRoot?.id ?? null;
+        initialBoardId = null;
       }
     }
 

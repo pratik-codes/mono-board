@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { fetchCurrentUser, type AuthUser } from '../../auth/api';
+import { AUTH_PATH, consumeReturnPath, navigate, rememberReturnPath } from '../../routing/paths';
 import { Button, MonoBoardMark } from '../ui/primitives';
 import { AuthScreen } from './AuthScreen';
 
@@ -31,6 +32,18 @@ export const AuthGate: React.FC<{ children: React.ReactNode }> = ({ children }) 
 
   useEffect(() => checkSession(), [checkSession]);
 
+  useEffect(() => {
+    if (loading) return;
+    if (!user) {
+      rememberReturnPath();
+      navigate(AUTH_PATH, true);
+      return;
+    }
+    if (window.location.pathname === AUTH_PATH || window.location.pathname === '/') {
+      navigate(consumeReturnPath(), true);
+    }
+  }, [loading, user]);
+
   if (loading) {
     return (
       <div className="flex h-full w-full items-center justify-center bg-bg text-text-primary">
@@ -58,7 +71,13 @@ export const AuthGate: React.FC<{ children: React.ReactNode }> = ({ children }) 
   }
 
   if (!user) {
-    return <AuthScreen onAuthenticated={() => window.location.reload()} />;
+    return (
+      <AuthScreen
+        onAuthenticated={() => {
+          window.location.assign(consumeReturnPath());
+        }}
+      />
+    );
   }
 
   return <>{children}</>;

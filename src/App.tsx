@@ -9,6 +9,7 @@ import { HomeView } from './components/home/HomeView';
 import { AuthGate } from './components/auth/AuthGate';
 import { MonoBoardMark } from './components/ui/primitives';
 import { isDatabaseMode } from './config/features';
+import { useWorkspaceRouting } from './hooks/useWorkspaceRouting';
 import {
   ExportModal,
   SearchModal,
@@ -28,6 +29,7 @@ const WorkspaceApp: React.FC = () => {
   const databaseMode = isDatabaseMode();
 
   useKeyboardShortcuts();
+  useWorkspaceRouting(initialized);
 
   useEffect(() => {
     void init();

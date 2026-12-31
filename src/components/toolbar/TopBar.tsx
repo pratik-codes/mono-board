@@ -82,7 +82,7 @@ export const TopBar: React.FC = () => {
     try {
       await logout();
     } finally {
-      window.location.reload();
+      window.location.assign('/auth');
     }
   };
 
