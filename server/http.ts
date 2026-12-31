@@ -50,9 +50,15 @@ export async function readJson<T = unknown>(req: IncomingMessage): Promise<T> {
   return JSON.parse(raw) as T;
 }
 
+function requestPath(req: IncomingMessage): string {
+  const invokePath = req.headers['x-invoke-path'];
+  if (typeof invokePath === 'string' && invokePath.startsWith('/')) return invokePath;
+  return req.url || '/';
+}
+
 export function getPathname(req: IncomingMessage): string {
   const host = req.headers.host || 'localhost';
-  const url = new URL(req.url || '/', `http://${host}`);
+  const url = new URL(requestPath(req), `http://${host}`);
   let pathname = url.pathname;
   if (pathname.startsWith('/api')) pathname = pathname.slice(4) || '/';
   if (pathname.length > 1 && pathname.endsWith('/')) pathname = pathname.slice(0, -1);
@@ -61,5 +67,5 @@ export function getPathname(req: IncomingMessage): string {
 
 export function getQuery(req: IncomingMessage): URLSearchParams {
   const host = req.headers.host || 'localhost';
-  return new URL(req.url || '/', `http://${host}`).searchParams;
+  return new URL(requestPath(req), `http://${host}`).searchParams;
 }
